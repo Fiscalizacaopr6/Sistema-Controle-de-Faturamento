@@ -9951,12 +9951,13 @@ function docGoPage(p) {
 // ── Novo registro ──
 // O formulário pede só o que não dá para deduzir. Empresa, responsável e
 // situação do contrato vêm do cadastro de Contratos assim que o número é
-// informado; o ano é o do momento do cadastro (ver docAnoNovo).
+// informado; o ano é informado à mão (campo de 4 dígitos), com o ano corrente
+// apenas como valor inicial (ver docAnoNovo).
 var DOC_NOVO_CAMPOS = ['contrato','mes','unidade','valorNf'];
 
 // O "ano" do registro é o do período faturado, não o do contrato: 76% da base
 // tem ano diferente do contrato (ex.: contrato 93/22 com registros de 2023).
-// Por isso vale o ano corrente, que é quando o registro está sendo criado.
+// docAnoNovo dá só o valor inicial (ano corrente); o usuário pode trocar.
 function docAnoNovo() { return String(new Date().getFullYear()); }
 
 // ── Responsável: vem do contrato, do termo mais recente ──
@@ -10160,7 +10161,7 @@ function docNovoContratoMudou() {
   } else {
     info.className = 'doc-auto ok';
     info.innerHTML = 'Empresa <b>' + esc(dados.empresa || '—') + '</b> · Responsável <b>'
-      + esc(dados.responsavel || '—') + '</b> · Ano <b>' + esc(docAnoNovo()) + '</b>'
+      + esc(dados.responsavel || '—') + '</b>'
       + (dados.origem === 'documentos'
           ? ' <span class="doc-auto-src">(de registros anteriores deste contrato)</span>' : '');
   }
@@ -10175,6 +10176,7 @@ function openNewDocumentoModal() {
       + '<div class="doc-auto" id="ef-doc-info">Escolha o contrato para trazer empresa, responsável e situação.</div>'
     + '</div>'
     + '<div class="ef"><label>Mês / Referência</label><select id="ef-doc-mes">' + docMesOpcoesHtml('') + '</select></div>'
+    + '<div class="ef"><label>Ano *</label><input id="ef-doc-ano" inputmode="numeric" maxlength="4" placeholder="AAAA" value="' + esc(docAnoNovo()) + '"></div>'
     + '<div class="ef"><label>Unidade</label><select id="ef-doc-unidade">' + docUnidadeOpcoesHtml('', '') + '</select></div>'
     + '<div class="ef"><label>Valor da NF</label><input id="ef-doc-valorNf"></div>'
     + '</div>';
@@ -10196,13 +10198,16 @@ function saveNewDocumento() {
     if (v !== '') rec[k] = v;
   });
   if (!rec.contrato) { alert('Informe o número do contrato.'); return; }
+  var anoEl = document.getElementById('ef-doc-ano');
+  var ano = (anoEl ? anoEl.value : '').trim();
+  if (!/^\d{4}$/.test(ano)) { alert('Informe o ano com 4 dígitos (ex.: ' + docAnoNovo() + ').'); return; }
   var dados = docDadosDoContrato(rec.contrato);
   if (!dados || !dados.empresa) {
     alert('Contrato ' + rec.contrato + ' não encontrado.\n\nA empresa vem do cadastro de Contratos — confira o número ou cadastre o contrato primeiro.');
     return;
   }
   rec.empresa = dados.empresa;
-  rec.ano = docAnoNovo();
+  rec.ano = ano;
   if (dados.responsavel) rec.responsavel = dados.responsavel;
   if (dados.situacaoContrato) rec.situacaoContrato = dados.situacaoContrato;
   docPersist(rec);
