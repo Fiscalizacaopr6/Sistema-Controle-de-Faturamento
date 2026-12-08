@@ -1669,6 +1669,7 @@ var AUD_MAX_MUD = 40;
 function audP2(n){ return ('0'+n).slice(-2); }
 function audChaves(t){ var d = new Date(t); return {mes: d.getFullYear()+'-'+audP2(d.getMonth()+1), dia: audP2(d.getDate())}; }
 var _audOrig = null, _audDentro = false;
+var _audAutor = null;   // {login,nome,tela} enquanto o sistema grava algo sozinho (ex.: envio da empresa)
 function audRawPush(path, val){
   try { _audDentro = true; return _audOrig.push.call(fbdb.ref(path), val); }
   catch(e){ console.warn('auditoria:', e); }
@@ -1737,6 +1738,8 @@ function audRegistrarEdicao(ref, acao, antigo, novo, conhecido){
   var ps = caminho.split('/'), no = ps[0], sub = ps.slice(1);
   var reg = {login: currentUserLogin, nome: (USERS_DB[currentUserLogin]||{}).nome || '',
              ts: Date.now(), tela: audTelaAtual(), no: no, caminho: caminho, acao: acao};
+  // Gravação automática (não foi o usuário): autor próprio + "via" = aba que executou
+  if (_audAutor) { reg.login = _audAutor.login; reg.nome = _audAutor.nome; reg.tela = _audAutor.tela; reg.via = currentUserLogin; }
   var out = {total: 0, lista: []};
   if (conhecido) audDiff(antigo, novo, [], out);
   if (conhecido && out.total === 0) return;          // regravação idêntica: nada mudou
@@ -1831,7 +1834,8 @@ function buildAuditoria(){
 }
 function audHora(ts){ var d = new Date(ts); return audP2(d.getHours()) + ':' + audP2(d.getMinutes()); }
 function audDataHora(ts){ var d = new Date(ts); return audP2(d.getDate()) + '/' + audP2(d.getMonth()+1) + ' ' + audHora(ts); }
-function audNomeTela(v){ return (TELAS[v] && TELAS[v].t) || v || '—'; }
+var AUD_TELAS_EXTRA = {automatico: 'Automático', 'cv-empresa': 'Formulário Conta Vinculada'};
+function audNomeTela(v){ return (TELAS[v] && TELAS[v].t) || AUD_TELAS_EXTRA[v] || v || '—'; }
 function renderAuditoria(){
   var dia = document.getElementById('aud-dia').value;            // AAAA-MM-DD
   var fu = document.getElementById('aud-user').value;
@@ -1891,8 +1895,9 @@ function renderAuditoria(){
       det = muds.slice(0, 3).map(function(m){ return audLinhaMud(m, x.registro); }).join('')
         + (tot > 3 ? '<button class="aud-more" onclick="audVerTudo(' + i + ')">ver todas (' + tot + ')</button>' : '');
     } else det = '<span style="font-size:11px;color:var(--muted)">' + (x.acao === 'exclusão' ? 'registro excluído' : 'gravação em ' + esc(x.caminho)) + '</span>';
+    var viaTxt = x.via ? (x.viaRotulo || 'executado na aba de ') + x.via : '';
     return '<tr><td style="' + MONO + ';white-space:nowrap">' + audDataHora(x.ts) + '</td>'
-      + cUser(x)
+      + (viaTxt ? cUser(x).replace(/<\/td>$/, '<div style="font-size:10.5px;color:var(--muted);font-style:italic">' + esc(viaTxt) + '</div></td>') : cUser(x))
       + '<td style="font-size:12px">' + esc(audNomeTela(x.tela)) + '</td>'
       + '<td style="font-size:12px">' + onde + '</td>'
       + '<td><span class="aud-tag ' + tag + '">' + esc(x.acao) + '</span></td>'
@@ -2341,6 +2346,9 @@ function applyPermissionsUI() {
 function launchApp(u) {
   currentUserLogin = u;
   audRegistrarLogin(u);   // auditoria: 1 acesso por aba/dia
+  // Último servidor logado neste navegador: o formulário de Conta Vinculada (mesma
+  // origem) usa como pista de quem estava no modo PR6, que só tem senha comum.
+  try { localStorage.setItem('pr6_ultimo_login', JSON.stringify({login: u, nome: (USERS_DB[u] || {}).nome || '', ts: Date.now()})); } catch(e){}
   var userInfo = USERS_DB[u] || {role:'n1'};
   currentRole = normalizeRole(userInfo.role);
   document.getElementById('app').style.display = 'block';
@@ -8824,15 +8832,15 @@ function cvAttachEnvios(reg) {
   }).catch(function(e) { console.error('cvAttachEnvios:', e); });
 }
 
+var _cvEmCurso = {};       // 'token/ANO-MM' -> true (transação em andamento nesta aba)
+
 function cvProcessarEnvios() {
   if (!DOCUMENTOS || !DOCUMENTOS.length) return;   // espera a base de Documentos carregar
-  var mudou = false;
   Object.keys(_cvEnvios).forEach(function(token) {
     var reg = RETENCAO.filter(function(r) { return r && r.token === token; })[0];
     if (!reg || !reg.contrato) return;
     var envios = _cvEnvios[token] || {};
     var aplicado = _cvAplicado[token] || (_cvAplicado[token] = {});
-    var alvoContrato = cvNormContrato(reg.contrato);
     Object.keys(envios).forEach(function(k) {
       // Cada envio pode ser {data, em} (formato novo) ou uma string de data
       // (formato antigo). "sig" identifica o envio: muda a cada (re)envio, então
@@ -8843,21 +8851,45 @@ function cvProcessarEnvios() {
       if (!data || aplicado[k] === sig) return;
       var mm = parseInt(k.slice(5, 7), 10);
       if (!(mm >= 1 && mm <= 12)) return;
-      var ano = k.slice(0, 4), mesExt = cvNormMes(MESES_ORDEM[mm - 1]);
-      DOCUMENTOS.forEach(function(r) {
-        if (cvNormContrato(r.contrato) !== alvoContrato) return;
-        if (String(r.ano || '') !== ano) return;
-        if (cvNormMes(r.mes) !== mesExt) return;
-        var rec = docMutable(r.id);
-        if (!rec) return;
-        rec.contaVinculada = data;   // (re)envio sempre reinsere a data
-        docPersist(rec);
-        mudou = true;
-      });
-      aplicado[k] = sig;
-      fbdb.ref('conta_vinculada_doc_aplicado/' + token + '/' + k).set(sig).catch(function(e) { console.error(e); });
+      var chave = token + '/' + k;
+      if (_cvEmCurso[chave]) return;
+      _cvEmCurso[chave] = true;
+      // Todas as abas abertas recebem o envio ao mesmo tempo. A transação no
+      // marcador garante que só UMA delas (a primeira) aplica a data em Documentos;
+      // as outras veem o marcador já igual a "sig" e desistem.
+      fbdb.ref('conta_vinculada_doc_aplicado/' + chave).transaction(function(atual) {
+        return atual === sig ? undefined : sig;
+      }, function(err, committed, snap) {
+        delete _cvEmCurso[chave];
+        if (err) { console.error('cvProcessarEnvios:', err); return; }
+        aplicado[k] = snap ? snap.val() : sig;
+        if (committed) cvAplicarEnvio(reg, k, data);
+      }, false);
     });
   });
+}
+
+// Grava a data do envio da empresa na coluna Conta Vinculada de todas as unidades
+// do contrato no mês/ano. A gravação é automática: na auditoria sai como
+// "auto-contavinculada" (e não como edição de quem estava com o sistema aberto).
+function cvAplicarEnvio(reg, k, data) {
+  var mm = parseInt(k.slice(5, 7), 10);
+  var ano = k.slice(0, 4), mesExt = cvNormMes(MESES_ORDEM[mm - 1]);
+  var alvoContrato = cvNormContrato(reg.contrato);
+  var mudou = false;
+  _audAutor = {login: 'auto-contavinculada', nome: 'Automático — envio da empresa' + (reg.empresa ? ' (' + reg.empresa + ')' : ''), tela: 'automatico'};
+  try {
+    DOCUMENTOS.forEach(function(r) {
+      if (cvNormContrato(r.contrato) !== alvoContrato) return;
+      if (String(r.ano || '') !== ano) return;
+      if (cvNormMes(r.mes) !== mesExt) return;
+      var rec = docMutable(r.id);
+      if (!rec) return;
+      rec.contaVinculada = data;   // (re)envio sempre reinsere a data
+      docPersist(rec);
+      mudou = true;
+    });
+  } finally { _audAutor = null; }
   if (mudou) {
     docRebuild();
     var el = document.getElementById('view-documentos');

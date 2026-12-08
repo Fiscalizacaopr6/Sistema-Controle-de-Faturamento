@@ -565,7 +565,8 @@ function iniciar() {
       perc:     (typeof val.perc === 'number') ? val.perc : PERC_SUB_PADRAO,
       meses:    Array.isArray(val.meses) ? val.meses : (val.meses ? Object.values(val.meses) : []),
       linhas:   Array.isArray(val.linhas) ? val.linhas : (val.linhas ? Object.values(val.linhas) : []),
-      enviadoAte: (typeof val.enviadoAte === 'number') ? val.enviadoAte : 0
+      enviadoAte: (typeof val.enviadoAte === 'number') ? val.enviadoAte : 0,
+      envios:   val.envios || {}
     };
     _bloqueado = !!val.fechado;
     var faltando = DADOS.linhas.filter(function(l) { return !l.id; });
@@ -609,8 +610,13 @@ function enviarMes() {
     var envKey = m.ano + '-' + ('0' + (MESES.indexOf(m.mes) + 1)).slice(-2);
     // "em" é único por envio: um reenvio (após retornar o período) gera carimbo novo e faz
     // o sistema reinserir a data em Documentos, mesmo que seja no mesmo dia.
+    var anterior = (DADOS.envios || {})[envKey];
+    var dataAnt = (anterior && typeof anterior === 'object') ? anterior.data : anterior;
     fbdb.ref('retencao_empresa/' + TOKEN + '/envios/' + envKey)
       .set({ data: hojeISO, em: d.toISOString() }).catch(function(e) { console.error(e); });
+    (DADOS.envios || (DADOS.envios = {}))[envKey] = { data: hojeISO, em: d.toISOString() };
+    audForm(anterior ? 'reenvio' : 'envio', 'retencao_empresa/' + TOKEN + '/envios/' + envKey, mesRotulo(m),
+      [{ c: anterior ? 'reenvio do período' : 'envio do período', de: dataAnt ? fmtISO(dataAnt) : '∅', para: fmtISO(hojeISO) }]);
     fbdb.ref('retencao_empresa/' + TOKEN).update({
       enviadoAte: DADOS.enviadoAte, atualizadoEm: new Date().toISOString()
     }).catch(function(e) { console.error(e); });
@@ -623,6 +629,31 @@ function enviarMes() {
     status('✔ ' + mesRotulo(m) + ' enviado. Preencha agora ' + mesRotulo(DADOS.meses[DADOS.enviadoAte]) + '.', 'ok');
   }
 }
+
+// ── Auditoria ──
+// Registra no mesmo log da tela Auditoria do sistema (/auditoria/edicoes/AAAA-MM/DD).
+// Este formulário não tem login: fora do modo PR6 o autor é a empresa; no modo PR6
+// (senha comum) é "pr6-formulario". Se um servidor entrou no sistema por este
+// navegador nas últimas 24h, o login dele vai junto como pista ("via").
+function audForm(acao, caminho, periodo, mudancas) {
+  if (!fbdb || !DADOS) return;
+  try {
+    var d = new Date(), p2 = function(n) { return ('0' + n).slice(-2); };
+    var reg = {
+      login: _pr6 ? 'pr6-formulario' : ('empresa ' + (DADOS.contrato || '')).trim(),
+      nome:  _pr6 ? 'Servidor PR6 (senha do formulário)' : ('Empresa' + (DADOS.empresa ? ' — ' + DADOS.empresa : '')),
+      ts: d.getTime(), tela: 'cv-empresa', no: 'retencao_empresa', caminho: caminho, acao: acao,
+      registro: (DADOS.contrato || '') + ' · ' + periodo, total: mudancas.length,
+      mudancas: mudancas.map(function(x) { return { r: (DADOS.contrato || '') + ' · ' + periodo, c: x.c, de: x.de, para: x.para }; })
+    };
+    var ul = null;
+    try { ul = JSON.parse(localStorage.getItem('pr6_ultimo_login') || 'null'); } catch (e) {}
+    if (ul && ul.login && (Date.now() - (ul.ts || 0)) < 864e5) { reg.via = ul.login; reg.viaRotulo = 'último login neste navegador: '; }
+    fbdb.ref('auditoria/edicoes/' + d.getFullYear() + '-' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()))
+      .push(reg).catch(function(e) { console.warn('auditoria:', e); });
+  } catch (e) { console.warn('auditoria:', e); }
+}
+function fmtISO(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(s || ''); }
 
 // ── Modo PR6 (senha) ──
 // Revela todos os períodos e libera o botão de PDF. A senha é pedida só para
@@ -662,6 +693,12 @@ function pr6DefinirPeriodoEmpresa(v) {
   var fim = (DADOS.meses || []).length;
   var idx = parseInt(v, 10);
   if (isNaN(idx) || idx < 0 || idx > fim) return;
+  var antes = DADOS.enviadoAte || 0;
+  function rotPer(i) { return (i < fim) ? mesRotulo(DADOS.meses[i]) : 'nenhum (todos enviados)'; }
+  if (idx !== antes) {
+    audForm(idx < antes ? 'reabertura' : 'alteração', 'retencao_empresa/' + TOKEN + '/enviadoAte', 'período visível à empresa',
+      [{ c: idx < antes ? 'período reaberto p/ a empresa' : 'período visível à empresa', de: rotPer(antes), para: rotPer(idx) }]);
+  }
   DADOS.enviadoAte = idx;
   try { localStorage.setItem(chaveLocal(), JSON.stringify(DADOS)); } catch (e) {}
   if (fbdb) {
