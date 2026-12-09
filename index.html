@@ -8158,6 +8158,39 @@ function reajusteInlineSalvar(id, campo, valor) {
   }
 }
 
+// ── Valor NF como moeda (digita só o número; formata em R$ 1.234,56) ──
+// Aceita valores já salvos em vários formatos ("R$ 1.030,01", "10186,69",
+// "1234.56", "1500") e devolve o número correspondente.
+function rrParseMoeda(s) {
+  if (s == null) return null;
+  s = String(s).replace(/[R$\s]/g, '').trim();
+  if (!s) return null;
+  if (s.indexOf(',') >= 0) {
+    s = s.replace(/\./g, '').replace(',', '.');            // vírgula = decimal
+  } else if ((s.match(/\./g) || []).length > 1) {
+    s = s.replace(/\./g, '');                              // vários pontos = milhar
+  }
+  var n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+function rrFmtMoeda(n) {
+  if (n == null || isNaN(n)) return '';
+  return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+// Ao focar: mostra só o número (com vírgula) e seleciona tudo, para digitar sem o R$.
+function rrMoedaFocus(el) {
+  var n = rrParseMoeda(el.value);
+  el.value = (n == null) ? '' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  el.select();
+}
+// Ao sair: formata como moeda e salva.
+function rrMoedaBlur(el, id) {
+  var n = rrParseMoeda(el.value);
+  var formatted = (n == null) ? '' : rrFmtMoeda(n);
+  el.value = formatted;
+  reajusteInlineSalvar(id, 'valorNf', formatted);
+}
+
 function renderReajustesTable() {
   var canEdit = canEditView('reajustes');
   var wrap = document.getElementById('reajuste-table');
@@ -8227,6 +8260,16 @@ function renderReajustesTable() {
       +';reajusteInlineSalvar(\''+id+'\',\''+campo+'\',this.value.trim())">'
       +abrir+'</span>';
   }
+  // Valor NF: edição inline com formato moeda (um clique já edita; não precisa digitar R$).
+  function edMoeda(id, campo, val) {
+    var disp = rrFmtMoeda(rrParseMoeda(val));
+    if (!canEdit) return esc(disp || (val || ''));
+    var _sz = Math.max(8, Math.min(24, (disp || '').length + 3));
+    return '<input value="'+esc(disp)+'" size="'+_sz+'" inputmode="decimal"'
+      +' style="'+inpBase+';font-family:inherit;font-weight:600"'
+      +' onfocus="'+inpFocus+';rrMoedaFocus(this)"'
+      +' onblur="'+inpBlur+';rrMoedaBlur(this,\''+id+'\')">';
+  }
   var rows = slice.map(function(r) {
     var memSt = reajusteMemoriaAuto(r);
     var nfSt  = reajusteSitNfAuto(r);
@@ -8244,7 +8287,7 @@ function renderReajustesTable() {
       +'<td style="font-size:12px">'+edInp(r.id,'periodo',r.periodo,'',';font-size:12px')+'</td>'
       +'<td style="font-size:11px;white-space:nowrap">'+edInp(r.id,'origem',r.origem,'',';font-size:11px')+'</td>'
       +'<td style="font-family:\'DM Mono\',monospace;font-size:11px;white-space:nowrap">'+edInp(r.id,'nf',r.nf,'',';font-family:inherit;font-size:11px')+'</td>'
-      +'<td style="font-family:\'DM Mono\',monospace;font-weight:600;white-space:nowrap">'+edInp(r.id,'valorNf',r.valorNf,'',';font-family:inherit;font-weight:600')+'</td>'
+      +'<td style="font-family:\'DM Mono\',monospace;font-weight:600;white-space:nowrap">'+edMoeda(r.id,'valorNf',r.valorNf)+'</td>'
       +'<td style="white-space:nowrap">'+edSei(r.id,'folhaInfo',r.folhaInfo)+'</td>'
       +'<td style="text-align:center;white-space:nowrap">'+edCheck(r.id,'envioPR3',r.envioPR3)+'</td>'
       +'<td style="white-space:nowrap">'+edSei(r.id,'ordemBancaria',r.ordemBancaria)+'</td>'
