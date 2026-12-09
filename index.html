@@ -2006,7 +2006,7 @@ var LEVEL_LABEL = {n1:'Nível 1', n2:'Nível 2', n3:'Nível 3', n4:'Nível 4', n
 // Ordem de exibição no seletor de permissão
 var ROLES = [
   {v:'n1', l:'Nível 1 — só Dashboard'},
-  {v:'n2', l:'Nível 2 — edita Fiscais e Empresas'},
+  {v:'n2', l:'Nível 2 — somente visualização (não edita nada)'},
   {v:'n3', l:'Nível 3 — edita Fiscais, Empresas e Contratos'},
   {v:'n4', l:'Nível 4 — edita quase tudo (sem IMR)'},
   {v:'n5', l:'Nível 5 — edita tudo (com IMR)'},
@@ -2028,7 +2028,7 @@ var VIEW_EDIT_KEY = {
 // O que cada nível pode EDITAR ('*' = tudo, inclusive telas futuras)
 var EDIT_PERMS = {
   n1: [],
-  n2: ['fiscais','empresas'],
+  n2: [],
   n3: ['fiscais','empresas','contratos'],
   n4: ['contratos','documentos','fiscais','reajustes','contavinculada','empresas','unidades','usuarios'],
   n5: ['contratos','documentos','fiscais','reajustes','contavinculada','empresas','unidades','usuarios','imr'],
