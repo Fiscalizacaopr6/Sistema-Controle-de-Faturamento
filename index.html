@@ -8268,6 +8268,7 @@ function renderReajustesTable() {
     return '<input value="'+esc(disp)+'" size="'+_sz+'" inputmode="decimal"'
       +' style="'+inpBase+';font-family:inherit;font-weight:600"'
       +' onfocus="'+inpFocus+';rrMoedaFocus(this)"'
+      +' onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}"'
       +' onblur="'+inpBlur+';rrMoedaBlur(this,\''+id+'\')">';
   }
   var rows = slice.map(function(r) {
@@ -8287,7 +8288,7 @@ function renderReajustesTable() {
       +'<td style="font-size:12px">'+edInp(r.id,'periodo',r.periodo,'',';font-size:12px')+'</td>'
       +'<td style="font-size:11px;white-space:nowrap">'+edInp(r.id,'origem',r.origem,'',';font-size:11px')+'</td>'
       +'<td style="font-family:\'DM Mono\',monospace;font-size:11px;white-space:nowrap">'+edInp(r.id,'nf',r.nf,'',';font-family:inherit;font-size:11px')+'</td>'
-      +'<td style="font-family:\'DM Mono\',monospace;font-weight:600;white-space:nowrap">'+edMoeda(r.id,'valorNf',r.valorNf)+'</td>'
+      +'<td style="font-family:\'DM Mono\',monospace;font-weight:600;white-space:nowrap;cursor:text" onclick="var i=this.querySelector(\'input\');if(i&&i!==document.activeElement)i.focus()">'+edMoeda(r.id,'valorNf',r.valorNf)+'</td>'
       +'<td style="white-space:nowrap">'+edSei(r.id,'folhaInfo',r.folhaInfo)+'</td>'
       +'<td style="text-align:center;white-space:nowrap">'+edCheck(r.id,'envioPR3',r.envioPR3)+'</td>'
       +'<td style="white-space:nowrap">'+edSei(r.id,'ordemBancaria',r.ordemBancaria)+'</td>'
