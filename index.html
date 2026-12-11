@@ -5958,8 +5958,9 @@ function renderImrTable() {
       : '';
     var resp = retRespDoContrato(r.contrato);
     var modelo = (r.modelo || '').trim();
+    var modeloEsc = modelo.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     var modeloCel = modelo
-      ? '<a href="'+esc(modelo)+'" download onclick="event.stopPropagation()" title="Baixar a planilha modelo deste contrato" style="font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;font-family:\'Sora\',sans-serif;text-decoration:none;white-space:nowrap;display:inline-block">⬇ Modelo</a>'
+      ? '<a href="'+esc(modelo)+'" download onclick="downloadImrModelo(event,\''+modeloEsc+'\')" title="Baixar a planilha modelo deste contrato" style="font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;font-family:\'Sora\',sans-serif;text-decoration:none;white-space:nowrap;display:inline-block">⬇ Modelo</a>'
       : '—';
     return '<tr '+rowClick+'>'
       +'<td style="font-family:\'DM Mono\',monospace;font-weight:600;color:var(--accent)">'+esc(r.contrato)+'</td>'
@@ -6061,6 +6062,36 @@ function saveEditImr(id) {
   buildImrTable();
 }
 
+function downloadImrModelo(ev, url) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  if (!url) return;
+  // Nome do arquivo a partir da URL (sem query/hash)
+  var fname = 'modelo';
+  try {
+    var clean = url.split('?')[0].split('#')[0];
+    var last = clean.split('/').pop();
+    if (last) fname = decodeURIComponent(last);
+  } catch (e) {}
+  // Força o download buscando o arquivo como blob — o atributo "download"
+  // sozinho é ignorado pelo navegador para arquivos de outra origem ou HTML,
+  // que então abrem na aba em vez de baixar.
+  fetch(url).then(function(resp) {
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    return resp.blob();
+  }).then(function(blob) {
+    var objUrl = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = objUrl;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(objUrl); }, 2000);
+  }).catch(function() {
+    // Se não for possível buscar (ex.: CORS bloqueado), abre em nova aba
+    window.open(url, '_blank');
+  });
+}
 function copyImrLink(btn, link) {
   function done() {
     var orig = btn.textContent;
@@ -7216,6 +7247,21 @@ function clearContaFilters() {
 function buildContasTable() {
   populateContaFilters();
   aplicarRespPadrao('contas', 'ct-f-resp');
+  // Mantém os campos "Auto do contrato" (Processo / Empresa / Responsável) sempre
+  // sincronizados com o contrato vigente. Esses valores eram copiados (congelados)
+  // no momento do cadastro do pedido, então, se o Nº do processo (ou empresa/
+  // responsável) fosse preenchido no contrato DEPOIS do cadastro, ele não aparecia
+  // aqui — e a célula não era editável. Re-derivando a cada montagem, o processo
+  // passa a aparecer automaticamente assim que existir no contrato.
+  CONTAS.forEach(function(c){
+    if (!c || !c.contrato) return;
+    var a = contaAutoFill(c.contrato);
+    // Processo: edição manual tem prioridade (c.processoManual). Sem edição manual,
+    // segue o contrato — aparecendo assim que o Nº for preenchido lá.
+    if (a.processo && !c.processoManual) c.processo = a.processo;
+    if (a.empresa)     c.empresa     = a.empresa;
+    if (a.responsavel) c.responsavel = a.responsavel;
+  });
   var q = (document.getElementById('conta-q') ? document.getElementById('conta-q').value : '').toLowerCase();
   var fContrato = fVal('ct-f-contrato'), fEmpresa = fVal('ct-f-empresa'), fResp = fVal('ct-f-resp'), fSit = fVal('ct-f-sit');
   cvFiltered = CONTAS.filter(function(c) {
@@ -7631,6 +7677,12 @@ function contaInlineSalvar(id, campo, valor) {
   if (campo === 'comprovantePg') valor = contaDataParaBR(valor);
   c[campo] = valor;
   var _patch = {}; _patch[campo] = valor;
+  // Processo editado à mão passa a ter prioridade sobre o valor do contrato.
+  // Apagar o campo faz voltar ao automático (puxado do contrato).
+  if (campo === 'processo') {
+    c.processoManual = !!valor;
+    _patch.processoManual = c.processoManual;
+  }
   // Se mudou o contrato via inline (não acontece, mas por segurança), reaplica auto-fill
   if (campo === 'contrato') {
     var a = contaAutoFill(valor);
@@ -7726,7 +7778,7 @@ function renderContasTable() {
     var actions = canEdit ? '<button class="btn-usr-del" onclick="confirmDeleteConta(\''+c.id+'\')">Excluir</button>' : '';
     return '<tr>'
       +'<td style="font-family:\'DM Mono\',monospace;color:var(--accent);font-weight:600;white-space:nowrap" title="Auto do contrato">'+esc(c.contrato)+'</td>'
-      +'<td style="font-family:\'DM Mono\',monospace;font-size:11px;white-space:nowrap;color:var(--muted)" title="Auto do contrato">'+esc(c.processo)+'</td>'
+      +'<td style="white-space:nowrap;min-width:160px" title="Puxado do contrato; pode editar manualmente (apague para voltar ao automático)">'+ed(c.id,'processo',c.processo,'data-nocaps="1"',";font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-align:left")+'</td>'
       +'<td style="font-weight:600;white-space:nowrap;color:var(--muted)" title="Auto do contrato">'+esc(c.responsavel)+'</td>'
       +'<td style="white-space:nowrap;color:var(--muted)" title="Auto do contrato">'+esc(c.empresa)+'</td>'
       +'<td style="font-size:12px;min-width:250px">'+ed(c.id,'pedido',c.pedido,'data-nocaps="1"')+'</td>'
