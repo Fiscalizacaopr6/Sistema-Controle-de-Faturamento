@@ -7216,6 +7216,19 @@ function clearContaFilters() {
 function buildContasTable() {
   populateContaFilters();
   aplicarRespPadrao('contas', 'ct-f-resp');
+  // Mantém os campos "Auto do contrato" (Processo / Empresa / Responsável) sempre
+  // sincronizados com o contrato vigente. Esses valores eram copiados (congelados)
+  // no momento do cadastro do pedido, então, se o Nº do processo (ou empresa/
+  // responsável) fosse preenchido no contrato DEPOIS do cadastro, ele não aparecia
+  // aqui — e a célula não era editável. Re-derivando a cada montagem, o processo
+  // passa a aparecer automaticamente assim que existir no contrato.
+  CONTAS.forEach(function(c){
+    if (!c || !c.contrato) return;
+    var a = contaAutoFill(c.contrato);
+    if (a.processo)    c.processo    = a.processo;
+    if (a.empresa)     c.empresa     = a.empresa;
+    if (a.responsavel) c.responsavel = a.responsavel;
+  });
   var q = (document.getElementById('conta-q') ? document.getElementById('conta-q').value : '').toLowerCase();
   var fContrato = fVal('ct-f-contrato'), fEmpresa = fVal('ct-f-empresa'), fResp = fVal('ct-f-resp'), fSit = fVal('ct-f-sit');
   cvFiltered = CONTAS.filter(function(c) {
