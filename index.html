@@ -2076,7 +2076,7 @@ function roleClass(r) { return 'role-' + normalizeRole(r); }
 
 // Pode o nível 'role' VER a tela 'view'?
 // Telas que só aparecem a partir de certo nível (além da regra Área 51)
-var VIEW_MIN_LEVEL = { usuarios: 3, imr: 3, creche: 3 };  // Usuários, IMR e Reembolso Creche: só n3+ (n1 e n2 não veem)
+var VIEW_MIN_LEVEL = { usuarios: 4, imr: 3, creche: 3 };  // Usuários: só n4+ (n1, n2 e n3 não veem). IMR e Reembolso Creche: só n3+
 function levelNum(role) { role = normalizeRole(role); return role === 'area51' ? 99 : parseInt(role.slice(1), 10) || 0; }
 function canViewView(view, role) {
   role = normalizeRole(role || currentRole);
