@@ -5958,8 +5958,9 @@ function renderImrTable() {
       : '';
     var resp = retRespDoContrato(r.contrato);
     var modelo = (r.modelo || '').trim();
+    var modeloEsc = modelo.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     var modeloCel = modelo
-      ? '<a href="'+esc(modelo)+'" download onclick="event.stopPropagation()" title="Baixar a planilha modelo deste contrato" style="font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;font-family:\'Sora\',sans-serif;text-decoration:none;white-space:nowrap;display:inline-block">⬇ Modelo</a>'
+      ? '<a href="'+esc(modelo)+'" download onclick="downloadImrModelo(event,\''+modeloEsc+'\')" title="Baixar a planilha modelo deste contrato" style="font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;font-family:\'Sora\',sans-serif;text-decoration:none;white-space:nowrap;display:inline-block">⬇ Modelo</a>'
       : '—';
     return '<tr '+rowClick+'>'
       +'<td style="font-family:\'DM Mono\',monospace;font-weight:600;color:var(--accent)">'+esc(r.contrato)+'</td>'
@@ -6061,6 +6062,36 @@ function saveEditImr(id) {
   buildImrTable();
 }
 
+function downloadImrModelo(ev, url) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  if (!url) return;
+  // Nome do arquivo a partir da URL (sem query/hash)
+  var fname = 'modelo';
+  try {
+    var clean = url.split('?')[0].split('#')[0];
+    var last = clean.split('/').pop();
+    if (last) fname = decodeURIComponent(last);
+  } catch (e) {}
+  // Força o download buscando o arquivo como blob — o atributo "download"
+  // sozinho é ignorado pelo navegador para arquivos de outra origem ou HTML,
+  // que então abrem na aba em vez de baixar.
+  fetch(url).then(function(resp) {
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    return resp.blob();
+  }).then(function(blob) {
+    var objUrl = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = objUrl;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(objUrl); }, 2000);
+  }).catch(function() {
+    // Se não for possível buscar (ex.: CORS bloqueado), abre em nova aba
+    window.open(url, '_blank');
+  });
+}
 function copyImrLink(btn, link) {
   function done() {
     var orig = btn.textContent;
