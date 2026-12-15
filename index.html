@@ -1234,6 +1234,27 @@ html .bar-plot .bar-track{background:transparent}
         </div>
       </div>
       <div class="filters">
+        <div style="display:flex;align-items:center;gap:8px"><span class="fl">Nome</span>
+          <select class="sel" id="fisc-f-nome" onchange="buildFiscaisCards()"><option value="">Todos</option></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="fl">Contrato</span>
+          <select class="sel" id="fisc-f-contrato" onchange="buildFiscaisCards()"><option value="">Todos</option></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="fl">Empresa</span>
+          <select class="sel" id="fisc-f-empresa" onchange="buildFiscaisCards()"><option value="">Todas</option></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="fl">Unidade</span>
+          <select class="sel" id="fisc-f-unidade" onchange="buildFiscaisCards()"><option value="">Todas</option></select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px"><span class="fl">Status</span>
+          <select class="sel" id="fisc-f-status" onchange="buildFiscaisCards()">
+            <option value="">Todos</option>
+            <option value="VIGENTE">Vigente</option>
+            <option value="A INICIAR">A Iniciar</option>
+            <option value="ENCERRADO">Encerrado</option>
+            <option value="SEM CONTRATO">Sem contrato</option>
+          </select>
+        </div>
         <div style="display:flex;align-items:center;gap:8px"><span class="fl">SIAPE</span>
           <select class="sel" id="fisc-f-siape" onchange="buildFiscaisCards()">
             <option value="">Todos</option>
@@ -4480,12 +4501,18 @@ var SITUACOES = ['Titular','Substituto','Presidente','Presidente substituto','Me
 
 var fcFiltered = [], fcPage = 1, fcPer = 50;
 
-// Os filtros da tela de Fiscais foram reduzidos à busca rápida + filtro SIAPE
-// (Com/Sem), de opções fixas — não há mais selects em cascata para popular.
-function populateFiscalFilters() {}
+function populateFiscalFilters() {
+  fillCascadingFilters(FISCAIS, [
+    { id:'fisc-f-nome',     placeholder:'Todos', get:function(f){ return f.nome; } },
+    { id:'fisc-f-contrato', placeholder:'Todos', get:function(f){ return f.contrato; } },
+    { id:'fisc-f-empresa',  placeholder:'Todas', get:function(f){ return f.empresa; } },
+    { id:'fisc-f-unidade',  placeholder:'Todas', get:function(f){ return f.unidade; } },
+    { id:'fisc-f-status',   popular:false,       get:function(f){ return fiscalStatus(f); } }
+  ]);
+}
 
 function clearFiscalFilters() {
-  clearFilterFields(['fiscal-q','fisc-f-siape'], buildFiscaisCards);
+  clearFilterFields(['fiscal-q','fisc-f-nome','fisc-f-contrato','fisc-f-empresa','fisc-f-unidade','fisc-f-status','fisc-f-siape'], buildFiscaisCards);
 }
 
 // Status do fiscal = status do contrato dele (mesma lógica do selo na linha).
@@ -4501,8 +4528,15 @@ function fiscalStatus(f) {
 function buildFiscaisCards() {
   populateFiscalFilters();
   var q = (document.getElementById('fiscal-q') ? document.getElementById('fiscal-q').value : '').toLowerCase();
-  var fSiape = fVal('fisc-f-siape');
+  var fNome = fVal('fisc-f-nome'), fContrato = fVal('fisc-f-contrato'),
+      fEmpresa = fVal('fisc-f-empresa'), fUnidade = fVal('fisc-f-unidade'),
+      fStatus = fVal('fisc-f-status'), fSiape = fVal('fisc-f-siape');
   fcFiltered = FISCAIS.filter(function(f) {
+    if (fNome && String(f.nome || '').trim() !== fNome) return false;
+    if (fContrato && String(f.contrato || '').trim() !== fContrato) return false;
+    if (fEmpresa && String(f.empresa || '').trim() !== fEmpresa) return false;
+    if (fUnidade && String(f.unidade || '').trim() !== fUnidade) return false;
+    if (fStatus && fiscalStatus(f) !== fStatus) return false;
     var temSiape = !!String(f.siape || '').trim();
     if (fSiape === 'com' && !temSiape) return false;
     if (fSiape === 'sem' && temSiape) return false;
