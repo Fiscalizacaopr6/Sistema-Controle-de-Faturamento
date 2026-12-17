@@ -1425,7 +1425,7 @@ function renderIMR(){
   const calc=calcIMR(d.notas||{});
   const postos=db.contrato.postos||[];
   const dias=Math.min(30,Math.max(0,+(d.diasTrabalhados)||30));
-  const diasFrac=fl2(dias/30);
+  const diasFrac=dias/30;
   const contratadoMensal=totalPostosMensal(period);
   const insumos=totalMatMes(period);
   const aprov=+(d.creche?.aprovados||0);
@@ -1457,12 +1457,11 @@ function renderIMR(){
     const hm=p.horasMes||220;
     const vh=fl2(vu/hm);
     const semCob=+(d.postos?.[i]?.semCobertura||0);
-    const horasRef=fl2(hm*diasFrac);
-    const horasEf=Math.max(0,fl2(horasRef-semCob));
-    const val=fl2((p.qtd||0)*horasEf*vh);
-    valPostosBase=fl2(valPostosBase+val);
+    const val=Math.max(0,(p.qtd||0)*vu*diasFrac-(p.qtd||0)*semCob*vh);
+    valPostosBase=valPostosBase+val;
     totalDescCob=fl2(totalDescCob+(p.qtd||0)*semCob*vh);
   });
+  valPostosBase=fl2(valPostosBase);
   const glosadoQual=calc.grade!=='-'?fl2(valPostosBase*(1-calc.pct)):0;
   const valPostosLiq=fl2(valPostosBase*calc.pct);
   const aprovado=fl2(valPostosLiq+insumos+reembolsoAprov);
@@ -1569,10 +1568,10 @@ function renderIMR(){
       const vh=fl2(vu/hm);
       const horasPrev=fl2(hm*diasFrac);
       const semCob=+(d.postos?.[i]?.semCobertura||0);
-      const horasEf=Math.max(0,fl2(horasPrev-semCob));
-      const valItem=fl2((p.qtd||0)*horasEf*vh*calc.pct);
+      const valItemRaw=Math.max(0,(p.qtd||0)*vu*diasFrac-(p.qtd||0)*semCob*vh)*calc.pct;
+      const valItem=fl2(valItemRaw);
       const vuf=p.qtd>0?fl2(valItem/p.qtd):0;
-      totVal=fl2(totVal+valItem);
+      totVal=totVal+valItemRaw;
       h+=`<tr>
         <td style="text-align:center;">${p.item}</td>
         <td>${escH(p.posto)}</td>
@@ -1591,6 +1590,7 @@ function renderIMR(){
         <td class="ic-cell calc" style="text-align:center;">${BRL(vuf)}</td>
       </tr>`;
     });
+    totVal=fl2(totVal);
     h+=`<tr style="background:#f5e0e0;font-weight:bold;">
       <td colspan="8" style="text-align:right;padding:5px 10px;">TOTAL DOS POSTOS:</td>
       <td class="calc" style="font-size:12px;">${BRL(totVal)}</td>
@@ -1724,7 +1724,7 @@ function renderRelatorio(){
     const contratadoMensal=totalPostosMensal(mes);
     const insumos=totalMatMes(mes);
     const dias=d?Math.min(30,Math.max(0,+(d.diasTrabalhados)||30)):30;
-    const diasFrac=fl2(dias/30);
+    const diasFrac=dias/30;
     const calc=d?calcIMR(d.notas||{}):{grade:'-',pct:1,grupoTotals:[0,0,0],total:0};
     const postos=db.contrato.postos||[];
     let valBase=0;
@@ -1733,9 +1733,9 @@ function renderRelatorio(){
       const hm=p.horasMes||220;
       const vh=fl2(vu/hm);
       const semCob=d?+(d.postos?.[i]?.semCobertura||0):0;
-      const horasEf=Math.max(0,fl2(hm*diasFrac-semCob));
-      valBase=fl2(valBase+(p.qtd||0)*horasEf*vh);
+      valBase=valBase+Math.max(0,(p.qtd||0)*vu*diasFrac-(p.qtd||0)*semCob*vh);
     });
+    valBase=fl2(valBase);
     const glosado=calc.grade!=='-'?fl2(valBase*(1-calc.pct)):0;
     const reembAprov=fl2((d?.creche?.aprovados||0)*(d?.creche?.valorBDI||0));
     const aprovado=fl2(valBase*calc.pct+insumos+reembAprov);
