@@ -1033,9 +1033,10 @@ html .bar-plot .bar-track{background:transparent}
       <!-- Filtro de contrato + filtros -->
       <div class="fbar">
         <div class="fbar-f" style="flex:0 1 320px;min-width:240px">
-          <span class="fbar-l">Buscar</span>
-          <input id="db-busca" class="fbar-i" type="text" list="db-busca-list" autocomplete="off"
-            placeholder="🔎 Buscar contrato"
+          <span class="fbar-l">Buscar por N° do contrato</span>
+          <input id="db-busca" class="fbar-i" type="text" autocomplete="off"
+            inputmode="numeric" maxlength="5" placeholder="🔎 00/00"
+            oninput="dashBuscaMask(this)"
             onkeydown="if(event.key==='Enter'){event.preventDefault();dashBuscaGo(this.value,true);}"
             onchange="dashBuscaGo(this.value,false)">
           <datalist id="db-busca-list"></datalist>
@@ -2934,6 +2935,15 @@ function populateDashBusca() {
 // Busca direta: abre o contrato digitado ou, sendo uma empresa, aplica o filtro
 // de empresa — sem precisar percorrer os seletores. Prioridade: contrato exato,
 // empresa exata, contrato parcial, empresa parcial.
+// Máscara do campo de busca: aceita só dígitos no formato NN/NN,
+// inserindo a barra automaticamente após os 2 primeiros dígitos.
+function dashBuscaMask(el) {
+  if (!el) return;
+  var dig = (el.value || '').replace(/\D/g, '').slice(0, 4);
+  var out = dig.length > 2 ? dig.slice(0, 2) + '/' + dig.slice(2) : dig;
+  if (el.value !== out) el.value = out;
+}
+
 function dashBuscaGo(txt, fromEnter) {
   var q = (txt || '').trim();
   if (!q) return;
