@@ -3110,6 +3110,31 @@ function termoTotal(t) {
   return mv * termoMeses(t);
 }
 
+// Total contratado de uma lista de termos. Usa calcAnual — a MESMA conta da
+// coluna "Total do Período" da tela de Contratos, que conta os meses
+// proporcionalmente (base 30 dias) nas pontas. termoTotal conta só meses
+// cheios com o fim exclusivo e por isso dava menos.
+function termosTotalContratado(termos) {
+  var t = 0;
+  (termos || []).forEach(function(d){ t += (calcAnual(d) || 0); });
+  return t;
+}
+
+// Um registro de Documentos está pago? A situação é CALCULADA (docSituacao);
+// o campo `situacao` que veio da planilha-base fica defasado e some nos
+// registros criados na própria tela, zerando o total.
+function docEstaPago(r) {
+  var s = (typeof docSituacao === 'function') ? docSituacao(r) : (r && r.situacao);
+  return String(s == null ? '' : s).toUpperCase().trim() === 'PAGO';
+}
+
+// Soma dos valores de NF dos registros de Documentos já pagos
+function docsTotalPago(docs) {
+  var t = 0;
+  (docs || []).forEach(function(r){ if (docEstaPago(r)) t += (+r.valorNf || 0); });
+  return t;
+}
+
 // Extrai o ano completo (4 dígitos) do número do contrato (ex: "61/22" → "2022", "01/2022" → "2022")
 function anoDoContrato(contrato) {
   var m = (contrato || '').match(/\/(\d{2,4})$/);
@@ -3925,12 +3950,8 @@ function openContratoModal(num) {
   }
 
   // ── 4. Documentos: pago vs. total do período ──
-  var totalPago = 0;
-  docs.forEach(function(r) {
-    if ((r.situacao || '').toUpperCase() === 'PAGO') totalPago += (+r.valorNf || 0);
-  });
-  var totalPeriodo = 0;
-  termos.forEach(function(t) { totalPeriodo += termoTotal(t); });
+  var totalPago = docsTotalPago(docs);
+  var totalPeriodo = termosTotalContratado(termos);
   var maxV = Math.max(totalPago, totalPeriodo, 1);
   var pctPago = Math.round((totalPago / maxV) * 100);
   var pctPer  = Math.round((totalPeriodo / maxV) * 100);
@@ -4119,10 +4140,8 @@ function exportContratoPDF(numContrato) {
   }
 
   // ── Documentos: executado vs total do período ──
-  var totalPago = 0;
-  docsC.forEach(function(r){ if ((r.situacao||'').toUpperCase() === 'PAGO') totalPago += (+r.valorNf || 0); });
-  var totalPeriodo = 0;
-  termos.forEach(function(t){ totalPeriodo += termoTotal(t); });
+  var totalPago = docsTotalPago(docsC);
+  var totalPeriodo = termosTotalContratado(termos);
   var razao = totalPeriodo > 0 ? Math.round((totalPago/totalPeriodo)*100) : 0;
   secTitle('DOCUMENTOS — PAGO VS CONTRATADO');
   var barsH = 110;
