@@ -169,6 +169,8 @@ html.light[data-tela="ferias"]{--accent:#0f766e;--accent-rgb:15,118,110}
 .fer-track{position:relative;height:26px;display:grid;grid-template-columns:repeat(12,1fr)}
 .fer-track>.m{border-left:1px solid var(--border);height:100%}
 .fer-track>.m.hd{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;padding-left:6px}
+.fer-track>.m.sel{background:rgba(var(--accent-rgb),.10)}
+.fer-track>.m.hd.sel{color:var(--accent)}
 .fer-bar{position:absolute;top:5px;height:16px;border-radius:5px;min-width:5px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .fer-bar.st-conc{background:#64748b}
 .fer-bar.st-and{background:#22c55e}
@@ -1429,6 +1431,7 @@ html .bar-plot .bar-track{background:transparent}
     <div class="view" id="view-ferias">
       <div class="aud-bar">
         <label>Ano<select class="sel" id="fer-ano" onchange="buildFerias()"></select></label>
+        <label>Mês<select class="sel" id="fer-mes" onchange="renderFerias()"><option value="">Todos</option><option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option></select></label>
         <label>Servidor<select class="sel" id="fer-func" onchange="renderFerias()"><option value="">Todos</option></select></label>
         <label>Status<select class="sel" id="fer-status" onchange="renderFerias()"><option value="">Todos</option><option>EM ANDAMENTO</option><option>PRÓXIMA</option><option>NO PRAZO</option><option>CONCLUÍDA</option></select></label>
         <button class="btn-new" id="btn-novo-ferias" onclick="openFeriasModal()" style="margin-left:auto;white-space:nowrap">+ Adicionar férias</button>
@@ -6785,9 +6788,11 @@ function ferMes(r) {
   var ma = FER_MESES[a.getMonth()] + '/' + a.getFullYear(), mb = FER_MESES[b.getMonth()] + '/' + b.getFullYear();
   return ma === mb ? ma : ma + ' a ' + mb;
 }
-function ferToca(r, ano) {   // período encosta no ano?
+function ferToca(r, ano, mes) {   // período encosta no ano (ou no mês 0–11 do ano, se informado)?
   var a = ferData(r.inicio), b = ferData(r.fim);
-  return a && b && a <= new Date(ano, 11, 31) && b >= new Date(ano, 0, 1);
+  var m = (mes === '' || mes == null) ? null : +mes;
+  var de = new Date(ano, m === null ? 0 : m, 1), ate = (m === null) ? new Date(ano, 11, 31) : new Date(ano, m + 1, 0);
+  return a && b && a <= ate && b >= de;
 }
 
 function buildFerias() {
@@ -6806,18 +6811,20 @@ function buildFerias() {
 function renderFerias() {
   var ano = +document.getElementById('fer-ano').value || ferHoje().getFullYear();
   var fF = document.getElementById('fer-func').value, fS = document.getElementById('fer-status').value;
-  var lista = FERIAS.filter(function(r){ return ferToca(r, ano) && (!fF || r.funcionario === fF) && (!fS || ferStatus(r) === fS); })
+  var fM = document.getElementById('fer-mes').value;   // '' = ano todo; '0'..'11' = mês
+  var rotulo = (fM === '' ? '' : FER_MESES[+fM] + '/') + ano;
+  var lista = FERIAS.filter(function(r){ return ferToca(r, ano, fM) && (!fF || r.funcionario === fF) && (!fS || ferStatus(r) === fS); })
     .sort(function(x, y){ return (x.inicio||'').localeCompare(y.inicio||'') || x.funcionario.localeCompare(y.funcionario); });
 
   // KPIs (sempre sobre o ano inteiro, sem filtro de status)
-  var doAno = FERIAS.filter(function(r){ return ferToca(r, ano) && (!fF || r.funcionario === fF); });
+  var doAno = FERIAS.filter(function(r){ return ferToca(r, ano, fM) && (!fF || r.funcionario === fF); });
   var agora = FERIAS.filter(function(r){ return ferStatus(r) === 'EM ANDAMENTO'; });
   var prox = FERIAS.filter(function(r){ return ferStatus(r) === 'PRÓXIMA'; }).sort(function(x,y){ return x.inicio.localeCompare(y.inicio); });
   function nomesDe(arr, comData) { return arr.map(function(r){ return esc(r.funcionario) + (comData ? ' ('+ferBR(r.inicio).slice(0,5)+')' : ' (até '+ferBR(r.fim).slice(0,5)+')'); }).join(', '); }
   document.getElementById('fer-kpis').innerHTML =
       '<div class="aud-kpi fer-kpi"><b>'+agora.length+'</b><span>de férias hoje</span>'+(agora.length?'<small>'+nomesDe(agora,false)+'</small>':'')+'</div>'
     + '<div class="aud-kpi fer-kpi"><b>'+prox.length+'</b><span>começam nos próximos 30 dias</span>'+(prox.length?'<small>'+nomesDe(prox,true)+'</small>':'')+'</div>'
-    + '<div class="aud-kpi"><b>'+doAno.length+'</b><span>períodos em '+ano+'</span></div>';
+    + '<div class="aud-kpi"><b>'+doAno.length+'</b><span>períodos em '+rotulo+'</span></div>';
 
   // Calendário anual (uma linha por servidor)
   var ini = new Date(ano, 0, 1), totDias = Math.round((new Date(ano+1, 0, 1) - ini) / 864e5);
@@ -6825,7 +6832,7 @@ function renderFerias() {
   var porNome = {};
   lista.forEach(function(r){ (porNome[r.funcionario] = porNome[r.funcionario] || []).push(r); });
   var hoje = ferHoje(), hojeLn = (hoje.getFullYear() === ano) ? '<div class="fer-hoje" style="left:'+pct(hoje).toFixed(3)+'%" title="Hoje"></div>' : '';
-  var meses12 = FER_MESES.map(function(){ return '<div class="m"></div>'; }).join('');
+  var meses12 = FER_MESES.map(function(x, i){ return '<div class="m'+(String(i)===fM?' sel':'')+'"></div>'; }).join('');
   var linhas = Object.keys(porNome).sort(function(a,b){ return a.localeCompare(b,'pt-BR'); }).map(function(n) {
     var barras = porNome[n].map(function(r) {
       var a = ferData(r.inicio), b = ferData(r.fim); b = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1);
@@ -6842,8 +6849,8 @@ function renderFerias() {
     + '<span><i style="background:var(--accent)"></i>No prazo</span><span><i style="background:#64748b"></i>Concluída</span>'
     + '<span><i style="background:#e5484d;width:2px"></i>Hoje</span></span></div>'
     + '<div class="fer-grid"><div class="fer-row hd"><div></div><div class="fer-track">'
-    + FER_MESES.map(function(m){ return '<div class="m hd">'+m.slice(0,3)+'</div>'; }).join('') + '</div></div>'
-    + (linhas || '<div class="fiscais-empty">Nenhum período de férias em '+ano+'.</div>') + '</div>';
+    + FER_MESES.map(function(m, i){ return '<div class="m hd'+(String(i)===fM?' sel':'')+'">'+m.slice(0,3)+'</div>'; }).join('') + '</div></div>'
+    + (linhas || '<div class="fiscais-empty">Nenhum período de férias em '+rotulo+'.</div>') + '</div>';
 
   // Tabela
   var canEdit = canEditView('ferias');
@@ -6863,7 +6870,7 @@ function renderFerias() {
       + '</tr>';
   }).join('');
   document.getElementById('fer-table').innerHTML = !lista.length ? '<div class="fiscais-empty">Nenhum registro encontrado.</div>'
-    : '<div class="table-wrap"><div class="table-info"><span>'+lista.length+' período(s)</span><span>'+ano+'</span></div>'
+    : '<div class="table-wrap"><div class="table-info"><span>'+lista.length+' período(s)</span><span>'+rotulo+'</span></div>'
     + '<div style="overflow-x:auto"><table><thead><tr><th>Servidor</th><th>Setor</th><th>Início</th><th>Fim</th><th>Dias</th><th>Status</th><th>Mês</th><th>Observações</th>'
     + (canEdit?'<th>Ações</th>':'') + '</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
