@@ -240,8 +240,6 @@ input[type=number]{-moz-appearance:textfield;}
 <div class="section active" id="sec-contrato">
   <div class="sec-title">
     <span>DADOS DO CONTRATO</span>
-    <button class="lock-btn unlocked" id="btnLock" onclick="lockAll()">🔓 Travar Formulário</button>
-    <button class="lock-btn locked"   id="btnUnlock" onclick="unlockAll()" style="display:none;">🔒 Desbloquear</button>
   </div>
   <div class="info-grid">
     <div class="info-cell full"><label>EMPRESA / CONTRATADA:</label><input type="text" id="empresa" placeholder="Nome da empresa contratada" oninput="autosave()"></div>
@@ -264,6 +262,13 @@ input[type=number]{-moz-appearance:textfield;}
 
 <!-- ABA: MATERIAIS -->
 <div class="section" id="sec-materiais">
+  <div class="imr-period-bar" id="matTopBar">
+    <button class="lock-btn unlocked" id="btnLock" onclick="lockAll()">🔓 Travar Planilha</button>
+    <button class="lock-btn locked"   id="btnUnlock" onclick="unlockAll()" style="display:none;">🔒 Desbloquear</button>
+    <span style="width:10px;"></span>
+    <label id="matPeriodLbl">Período:</label>
+    <select class="imr-period-sel" id="matPeriodSel" onchange="onMatPeriodChange(this.value)"></select>
+  </div>
   <div class="unit-pills" id="matPills"></div>
   <div id="matContent"></div>
 </div>
@@ -271,7 +276,7 @@ input[type=number]{-moz-appearance:textfield;}
 <!-- ABA: IMR -->
 <div class="section" id="sec-imr">
   <div class="imr-period-bar">
-    <label>Período do IMR:</label>
+    <label id="imrPeriodLbl">Período do IMR:</label>
     <select class="imr-period-sel" id="imrPeriodSel" onchange="renderIMR(this.value)"></select>
   </div>
   <div class="unit-pills" id="imrPills"></div>
@@ -295,6 +300,7 @@ input[type=number]{-moz-appearance:textfield;}
 
 <div class="btn-bar">
   <button class="btn btn-red"   id="btnLimpar"  onclick="limparTudo()">🗑 Limpar Tudo</button>
+  <button class="btn"           id="btnAssinar" onclick="abrirAssinatura()" style="background:#1b5e20;color:#fff;display:none;">✍️ Assinar e Enviar</button>
   <button class="btn btn-green" id="btnPDF"     onclick="salvarPDF()">📄 Salvar PDF</button>
 </div>
 <p style="font-size:9px;color:#aaa;text-align:center;margin-top:4px;">Dados salvos automaticamente no navegador (localStorage). <span id="cloudStatus" style="margin-left:6px;color:#1f3864;font-weight:bold;"></span></p>
@@ -351,7 +357,14 @@ function applyLockUI(){
   const bl=document.getElementById('btnLock'),bu=document.getElementById('btnUnlock'),blm=document.getElementById('btnLimpar');
   if(bl)bl.style.display=globalLocked?'none':'inline-block';
   if(bu)bu.style.display=globalLocked?'inline-block':'none';
-  if(blm)blm.style.display=globalLocked?'none':'inline-block';
+  updateLimparBtn();
+}
+// Rótulo e visibilidade do botão Limpar conforme a aba ativa (por-aba)
+function updateLimparBtn(){
+  const b=document.getElementById('btnLimpar'); if(!b) return;
+  const map={materiais:'🗑 Limpar materiais',area:'🗑 Limpar área'};
+  b.textContent=map[activeTab]||'🗑 Limpar';
+  b.style.display=(!globalLocked && map[activeTab])?'inline-block':'none';
 }
 function applyRemote(payload){
   const a=document.activeElement;
@@ -533,6 +546,25 @@ function consumoTotal(u,itemId){
 function qtdTotalEstimada(it){
   return fl2(it.qtdMensal * getMultiplier(it.item));
 }
+// Ano de contrato do período em exibição (igual ao 22/26: saldo é apurado por ano)
+function curAnoIdx(){
+  const i=MESES.indexOf(activeIMRPeriod);
+  return i<0?0:Math.min(ANOS.length-1,Math.floor(i/12));
+}
+// Consumo de um item dentro de um ano de contrato
+function consumoAno(u,itemId,aIdx){
+  const a=ANOS[aIdx]; if(!a) return 0;
+  let t=0;
+  for(let i=a.start;i<a.end&&i<MESES.length;i++)
+    t+=(+db.lancamentos[MESES[i]]?.[u]?.itens?.[itemId]||0);
+  return fl2(t);
+}
+// Seletor de período da aba Materiais (espelha o período do IMR)
+function onMatPeriodChange(v){
+  activeIMRPeriod=v;
+  const sel=document.getElementById('imrPeriodSel'); if(sel) sel.value=v;
+  renderMateriais(activeMatUnit);
+}
 // Qty efetiva de um item em um mês: SOMA todos os lançamentos manuais
 // cujo spread de cobertura inclui este mês.
 // Ex.: BIMESTRAL com entrada em MAI e em JUN → JUN acumula os dois.
@@ -679,6 +711,9 @@ function showTab(tab){
   // Botão Salvar PDF só nas abas que entram no PDF (não em Contrato/Relatório)
   const pdfBtn=document.getElementById('btnPDF');
   if(pdfBtn) pdfBtn.style.display=(tab==='materiais'||tab==='imr'||tab==='area')?'inline-block':'none';
+  const assBtn=document.getElementById('btnAssinar');
+  if(assBtn) assBtn.style.display=(tab==='imr')?'inline-block':'none';
+  updateLimparBtn();
 }
 
 // ─── PÍLULAS ─────────────────────────────────────────────────────
@@ -709,7 +744,19 @@ function renderMateriais(uid){
     return !!its&&Object.keys(its).some(id=>(+its[id]||0)>0);
   };
   const mesSalvo=mes=>!!(db.matSalvo&&db.matSalvo[u]&&db.matSalvo[u][mes]);
-  const mesVisivel=idx=>!(globalLocked&&mesSalvo(MESES[idx]));
+  // Travado: aparece apenas a coluna do período em exibição no IMR (igual ao 22/26).
+  // Ao assinar e enviar, o período avança e o mês enviado sai da tela.
+  const mesVisivel=idx=>!globalLocked||MESES[idx]===activeIMRPeriod;
+  // Espelha o seletor de período do IMR na barra da aba Materiais
+  const _mps=document.getElementById('matPeriodSel');
+  if(_mps){
+    if(_mps.options.length!==MESES.length){
+      _mps.innerHTML='';
+      MESES.forEach((m,i)=>{const o=document.createElement('option');o.value=m;o.textContent=`${i+1}º IMR – ${m}`;_mps.appendChild(o);});
+    }
+    _mps.value=activeIMRPeriod;
+  }
+  const _ai=curAnoIdx(), _anoLbl=(ANOS[_ai]||{}).label||'';
 
   const _previsto=(db.materiais[u]||[]).reduce((s,it)=>s+fl2(it.qtdMensal*getLatestPreco(it)),0);
   let h=`<div class="sec-title"><span>MATERIAIS – ${escH(unNome(u))}</span>
@@ -730,8 +777,8 @@ function renderMateriais(uid){
     let csp=0; for(let i=a.start;i<a.end&&i<MESES.length;i++) if(mesVisivel(i)) csp++;
     if(csp>0) h+=`<th colspan="${csp}" style="background:#162d56;font-size:9.5px;letter-spacing:.5px;">${a.label}</th>`;
   });
-  h+=`<th rowspan="3" style="width:92px;">Qtd Total<br>Estimada</th>`;
-  h+=`<th rowspan="3" style="width:70px;">Saldo</th>`;
+  h+=`<th rowspan="3" style="width:92px;">Qtd Total<br>Estimada<br><small style="font-weight:normal;font-size:8px;">(${escH(_anoLbl)})</small></th>`;
+  h+=`<th rowspan="3" style="width:70px;">Saldo<br><small style="font-weight:normal;font-size:8px;">(no ano)</small></th>`;
   if(!globalLocked) h+=`<th rowspan="3" style="width:30px;"></th>`;
   h+=`</tr><tr>`;
 
@@ -757,7 +804,7 @@ function renderMateriais(uid){
   const _rows=globalLocked?itens.filter(it=>(+it.qtdMensal||0)>0):itens;
   _rows.forEach(it=>{
     const qtdEst=qtdTotalEstimada(it);
-    const cons  =consumoTotal(u,it.id);
+    const cons  =consumoAno(u,it.id,_ai);
     const saldo =fl2(qtdEst-cons);
     const spread=getSpread(it.item,0); // para tooltip
 
@@ -835,6 +882,7 @@ function renderMateriais(uid){
     h+=`<button class="add-btn" style="background:#b26a00;" onclick="openBulkPrecoModal(${u})">🔄 Atualizar Preços</button>`;
     h+=`</div>`;
   }
+  h+=assinaturaBlocoHTML(activeIMRPeriod,u);
   document.getElementById('matContent').innerHTML=h;
   applyStickyHeader();
 }
@@ -878,7 +926,7 @@ function updItem(u,id,field,val){
   autosave();
   if(field==='item'||field==='qtdMensal'){
     const qtdEst=qtdTotalEstimada(it);
-    const saldo=fl2(qtdEst-consumoTotal(u,id));
+    const saldo=fl2(qtdEst-consumoAno(u,id,curAnoIdx()));
     const qt=document.getElementById(`qt_${u}_${id}`);
     if(qt) qt.textContent=BR2(qtdEst);
     const sd=document.getElementById(`ms_${u}_${id}`);
@@ -1117,7 +1165,7 @@ function saveMesItem(mes,u,itemId,val){
     const sd=document.getElementById(`ms_${u}_${itemId}`);
     if(sd){
       const qtdEst=qtdTotalEstimada(it);
-      const totalQtd=consumoTotal(u,itemId);
+      const totalQtd=consumoAno(u,itemId,curAnoIdx());
       const saldo=fl2(qtdEst-totalQtd);
       sd.textContent=BR2(saldo);
       sd.className=`calc${saldo<0?' neg':''}`;
@@ -1244,6 +1292,8 @@ function renderIMR(period,unit){
     }
     sel.value=activeIMRPeriod;
   }
+  const _msel=document.getElementById('matPeriodSel');
+  if(_msel&&_msel.options.length===MESES.length) _msel.value=activeIMRPeriod;
 
   // Pills de unidade (só as cadastradas)
   const _disp=unidadesParaExibir();
@@ -1533,6 +1583,7 @@ function renderIMRForm(){
     </tr>
   </table>`;
 
+  h+=assinaturaBlocoHTML(period,u);
   document.getElementById('imrContent').innerHTML=h;
 }
 
@@ -1678,17 +1729,104 @@ function unlockAll(){
   db.locked=false;db.pwd='';autosave(); // persiste o destravamento
   document.getElementById('btnLock').style.display='inline-block';
   document.getElementById('btnUnlock').style.display='none';
-  document.getElementById('btnLimpar').style.display='inline-block';
+  updateLimparBtn();
   if(activeTab==='materiais') renderMateriais(activeMatUnit);
 }
 function applyLock(){
   const fields=[...LOCK_FIELDS];
   for(let i=1;i<=N;i++) fields.push(`un${i}`);
   fields.forEach(id=>{const el=document.getElementById(id);if(el){el.disabled=globalLocked;el.style.background=globalLocked?'transparent':'';}});
-  // Aba Relatório fica oculta quando o formulário está travado
-  const relTab=document.querySelectorAll('.nav-tab')[4];
-  if(relTab) relTab.style.display=globalLocked?'none':'';
-  if(globalLocked && activeTab==='relatorio') showTab('materiais');
+  // Travado: ficam visíveis apenas as abas Materiais, IMR e Área
+  const _tabs=document.querySelectorAll('.nav-tab');
+  [0,4].forEach(i=>{ if(_tabs[i]) _tabs[i].style.display=globalLocked?'none':''; });
+  // Travado: os seletores de período somem — o mês corrente avança ao assinar/enviar
+  [['matPeriodSel','matPeriodLbl'],['imrPeriodSel','imrPeriodLbl']].forEach(par=>{
+    par.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=globalLocked?'none':'';});
+  });
+  if(globalLocked && (activeTab==='relatorio'||activeTab==='contrato')) showTab('materiais');
+}
+
+// ─── ASSINATURA ELETRÔNICA (valida SIAPE + senha no nó /assinaturas) ──────────
+// Mesmo nó e mesma regra do 22/26 (Bravo). A senha nunca trafega: compara-se o
+// hash (SHA-256 de 'pr6:'+SIAPE+':'+senha; fallback FNV em contexto não seguro).
+const ASSINATURAS_URL='https://fiscalizacao-d9a39-default-rtdb.firebaseio.com/assinaturas.json';
+function hashSenha(senha,siape){
+  var txt='pr6:'+siape+':'+senha;
+  if(window.crypto&&window.crypto.subtle&&window.TextEncoder){
+    return window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+    });
+  }
+  var h1=0x811c9dc5,h2=0x01000193;
+  for(var i=0;i<txt.length;i++){ h1=((h1^txt.charCodeAt(i))*16777619)>>>0; h2=((h2+txt.charCodeAt(i)*(i+7))*2246822519)>>>0; }
+  return Promise.resolve('fnv:'+('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8));
+}
+// Carimbo exibido nas abas Materiais e IMR
+function assinaturaBlocoHTML(period,u){
+  const a=getIMRData(period,u).assinatura;
+  let h=`<div class="sec-title" style="background:#1b5e20;margin-top:12px;"><span>✍️ ASSINATURA DO FISCAL OPERACIONAL</span></div>`;
+  if(a&&a.nome){
+    h+=`<div style="border:2px solid #1b5e20;border-radius:5px;background:#eafbe9;color:#1b5e20;font-weight:bold;font-size:11px;line-height:1.5;padding:10px 14px;text-align:center;">
+      Serviço atestado por ${escH(a.nome)}<br>SIAPE ${escH(a.siape)} — ${escH(a.cargo)}<br><span style="font-weight:normal;color:#444;">Data e hora: ${escH(a.dataHora)}</span></div>`;
+  }else{
+    h+=`<div style="border:1px dashed #bbb;border-radius:5px;padding:10px 14px;color:#888;font-size:11px;">Período ainda não assinado. Use o botão <b>✍️ Assinar e Enviar</b> no rodapé da aba IMR.</div>`;
+  }
+  return h;
+}
+function setAssMsg(kind,txt){ var el=document.getElementById('assMsg'); if(!el)return; el.style.color=(kind==='err'?'#b71c1c':(kind==='ok'?'#1b5e20':'#555')); el.textContent=txt; }
+function abrirAssinatura(){
+  const period=activeIMRPeriod||MESES[0];
+  const idx=MESES.indexOf(period);
+  const prox=(idx>=0&&idx+1<MESES.length)?MESES[idx+1]:null;
+  const aviso='Enviar o período '+period+'?\n\n'
+    +(prox?('Depois de enviado, este mês sai da tela e aparece '+prox+' para preenchimento.')
+          :'Depois de enviado, este mês sai da tela. Era o último período previsto no formulário.')
+    +'\n\nPara rever os meses já enviados, destravar a planilha (senha com o servidor responsável).';
+  if(!confirm(aviso))return;
+  document.getElementById('assSiapeInp').value='';
+  document.getElementById('assSenhaInp').value='';
+  setAssMsg('','');
+  document.getElementById('assModal').style.display='flex';
+  setTimeout(function(){ var el=document.getElementById('assSiapeInp'); if(el)el.focus(); },50);
+}
+function fecharAssinatura(){ var m=document.getElementById('assModal'); if(m)m.style.display='none'; }
+function confirmarAssinatura(){
+  var siape=(document.getElementById('assSiapeInp').value||'').trim();
+  var senha=document.getElementById('assSenhaInp').value||'';
+  if(!siape||!senha){ setAssMsg('err','Preencha SIAPE e senha.'); return; }
+  var btn=document.getElementById('assBtn'); var ol=btn.textContent; btn.disabled=true; btn.textContent='Verificando…';
+  setAssMsg('','Verificando…');
+  Promise.all([ fetch(ASSINATURAS_URL,{cache:'no-store'}).then(function(r){return r.json();}), hashSenha(senha,siape) ])
+    .then(function(res){
+      var data=res[0]||{}, hash=res[1], achou=null;
+      Object.keys(data||{}).forEach(function(k){
+        var r=data[k]; if(!r)return;
+        if(String(r.siape||'').trim()===siape && r.senhaHash && r.senhaHash===hash) achou=r;
+      });
+      if(!achou){ setAssMsg('err','SIAPE ou senha incorretos (ou SIAPE sem assinatura cadastrada).'); btn.disabled=false; btn.textContent=ol; return; }
+      aplicarAssinatura(achou); btn.disabled=false; btn.textContent=ol;
+    })
+    .catch(function(e){ console.error('assinatura:',e); setAssMsg('err','Não foi possível verificar a assinatura. Verifique a conexão.'); btn.disabled=false; btn.textContent=ol; });
+}
+function aplicarAssinatura(r){
+  var agora=new Date();
+  var dh=agora.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  var period=activeIMRPeriod||MESES[0];
+  var u=activeIMRUnit;
+  var d=getIMRData(period,u);
+  d.assinatura={nome:r.nome||'',siape:r.siape||'',cargo:r.cargo||'',dataHora:dh};
+  autosave();
+  // Enviado: avança para o próximo período (o enviado sai da tela enquanto travado)
+  var idx=MESES.indexOf(period), avancou=false;
+  if(idx>=0&&idx+1<MESES.length){
+    activeIMRPeriod=MESES[idx+1];
+    var sel=document.getElementById('imrPeriodSel'); if(sel)sel.value=activeIMRPeriod;
+    var msel=document.getElementById('matPeriodSel'); if(msel)msel.value=activeIMRPeriod;
+    avancou=true;
+  }
+  fecharAssinatura();
+  renderIMR(); renderMateriais(activeMatUnit); syncHdrPeriod();
+  alert('✍️ Assinado por '+(r.nome||'')+' em '+dh+(avancou?('.\n\nPeríodo avançado para '+activeIMRPeriod+'.'):'.'));
 }
 
 // ═══ IMPRESSÃO / PDF ═════════════════════════════════════════════
@@ -1738,7 +1876,7 @@ function matSheetHTML(u){
   h+=`<th>Qtd Total<br>Estimada</th><th>Saldo</th></tr></thead><tbody>`;
   itens.forEach(it=>{
     const qtdEst=qtdTotalEstimada(it);
-    const saldo=fl2(qtdEst-consumoTotal(u,it.id));
+    const saldo=fl2(qtdEst-consumoAno(u,it.id,curAnoIdx()));
     const preco=getLatestPreco(it);
     h+=`<tr>`;
     h+=`<td class="l">${escH(it.item||'')}</td>`;
@@ -1807,17 +1945,36 @@ function fitAllSheets(){
 }
 
 let _pendingMatSalvo=false;
+// PDF de 3 páginas — uma folha por aba (Materiais, IMR e Área), da unidade e
+// do período em exibição. Cada folha é reduzida para caber em 1 página A4.
+function buildPrintDoc3(){
+  const u=activeIMRUnit||activeMatUnit||1;
+  const per=activeIMRPeriod||MESES[0];
+  let html='';
+  // 1) Materiais
+  const mat=matSheetHTML(u);
+  html+=mat||`<section class="print-sheet sheet-port">${printHeaderHTML(u)}<div class="p-title">MATERIAIS – ${escH(unNome(u))}</div><p style="font-size:10px;">Nenhum material lançado.</p></section>`;
+  // 2) IMR
+  const savedIMRUnit=activeIMRUnit;
+  activeIMRUnit=u; renderIMRForm();
+  html+=`<section class="print-sheet sheet-port">${printHeaderHTML(u)}${document.getElementById('imrContent').innerHTML}</section>`;
+  activeIMRUnit=savedIMRUnit; renderIMRForm();
+  // 3) Área
+  const savedAreaUnit=activeAreaUnit;
+  _areaPrintMode=true;
+  renderAreaForm(per,u);
+  html+=`<section class="print-sheet sheet-port">${printHeaderHTML(u)}${document.getElementById('areaContent').innerHTML}</section>`;
+  _areaPrintMode=false;
+  renderAreaForm(per,savedAreaUnit);
+  return html;
+}
 function salvarPDF(){
   coleta();
-  const units=unidadesCadastradas();
-  if(!units.length){ alert('Cadastre ao menos uma unidade (com nome) na aba Contrato antes de gerar o PDF.'); return; }
-  // Aviso exibido ao salvar PDF; a ocultação só ocorre DEPOIS de gerar o PDF.
-  if(!confirm('após salvar não será possível editar os valores, para isso deverá entrar em contato com o servidor responsável do faturamento.')) return;
   const pa=document.getElementById('printArea');
-  pa.innerHTML=buildPrintDoc();
+  pa.innerHTML=buildPrintDoc3();
   document.body.classList.add('printing');
   fitAllSheets();
-  _pendingMatSalvo=true;
+  _pendingMatSalvo=false;
   window.print();
 }
 function cleanupPrint(){
@@ -1831,9 +1988,26 @@ function cleanupPrint(){
   }
 }
 window.addEventListener('afterprint',cleanupPrint);
+// Botão Limpar age conforme a aba ativa
 function limparTudo(){
-  if(!confirm('⚠ Limpar TODOS os dados?')) return;
-  localStorage.removeItem('imr_atlantica-34-25-nupem');location.reload();
+  if(activeTab==='materiais') return limparMateriais();
+  if(activeTab==='area')      return limparArea();
+}
+// Materiais: esvazia a planilha de materiais (todas as unidades)
+function limparMateriais(){
+  if(!confirm('⚠ Limpar todos os materiais? A planilha de materiais ficará vazia.')) return;
+  db.materiais={};
+  autosave();
+  pushCloud(); // envia já, sem esperar o debounce, p/ um snapshot antigo não restaurar
+  renderMateriais(activeMatUnit);
+}
+// Área: deixa a aba Área em branco, sem valores (todas as unidades)
+function limparArea(){
+  if(!confirm('⚠ Limpar a aba Área? Todos os valores serão removidos.')) return;
+  db.area={};
+  autosave();
+  pushCloud(); // envia já, sem esperar o debounce, p/ um snapshot antigo não restaurar
+  renderArea();
 }
 
 // ─── EXPORTAR TRAVADO ─────────────────────────────────────────────
@@ -2232,6 +2406,7 @@ function renderAreaForm(period,u){
 // ─── INICIALIZAÇÃO ────────────────────────────────────────────────
 loadDB();fillForm();
 buildMeses(db.contrato.inicio); // ajusta meses conforme início de vigência salvo
+updateLimparBtn(); // rótulo/visibilidade do botão Limpar conforme a aba inicial
 // Restaura o estado de trava salvo — permanece travado ao recarregar/reentrar no sistema
 if(db.locked){
   globalLocked=true; globalPwd=db.pwd||''; applyLock();
@@ -2376,6 +2551,23 @@ initCloud();
     <div class="modal-btns">
       <button class="btn btn-red" onclick="closeCopyModal()">Cancelar</button>
       <button class="btn" style="background:#5c3d91;color:#fff;" onclick="confirmCopy()">⧉ Copiar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE ASSINATURA ELETRÔNICA -->
+<div id="assModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border:2px solid #1f3864;border-radius:8px;width:360px;max-width:92vw;padding:18px 20px;font-family:Arial;box-shadow:0 8px 30px rgba(0,0,0,.4);">
+    <div style="font-size:14px;font-weight:bold;color:#1f3864;margin-bottom:4px;">✍️ Assinatura do Fiscal Operacional</div>
+    <div style="font-size:11px;color:#555;margin-bottom:12px;">Informe seu <b>SIAPE</b> e a <b>senha</b> cadastrada na tela de Assinaturas.</div>
+    <label style="font-size:11px;font-weight:bold;color:#1f3864;display:block;">SIAPE</label>
+    <input type="text" id="assSiapeInp" inputmode="numeric" autocomplete="off" style="width:100%;margin:2px 0 10px;padding:7px;border:1px solid #aaa;border-radius:4px;font-family:Arial;font-size:12px;">
+    <label style="font-size:11px;font-weight:bold;color:#1f3864;display:block;">Senha</label>
+    <input type="password" id="assSenhaInp" autocomplete="off" onkeydown="if(event.key==='Enter')confirmarAssinatura()" style="width:100%;margin:2px 0 6px;padding:7px;border:1px solid #aaa;border-radius:4px;font-family:Arial;font-size:12px;">
+    <div id="assMsg" style="font-size:11px;min-height:16px;margin:4px 0;color:#555;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+      <button onclick="fecharAssinatura()" style="padding:7px 14px;border:1px solid #999;background:#eee;border-radius:4px;cursor:pointer;font-family:Arial;">Cancelar</button>
+      <button id="assBtn" onclick="confirmarAssinatura()" style="padding:7px 18px;border:none;background:#1f3864;color:#fff;border-radius:4px;cursor:pointer;font-weight:bold;font-family:Arial;">Assinar</button>
     </div>
   </div>
 </div>
