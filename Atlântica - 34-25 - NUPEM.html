@@ -382,9 +382,19 @@ function applyRemote(payload){
     if(payload.matSalvo) db.matSalvo=payload.matSalvo;
     if(payload.imr) db.imr=payload.imr;
     if(payload.area) db.area=payload.area;
-    if(payload.locked!==undefined){db.locked=payload.locked;db.pwd=payload.pwd||'';globalLocked=!!payload.locked;globalPwd=db.pwd;}
+    // A trava é local: o formulário sempre abre travado e um destravamento
+    // feito em outro computador não destrava este.
+    if(payload.locked!==undefined) db.locked=payload.locked;
+    if(payload.pwd!==undefined){ db.pwd=payload.pwd||''; globalPwd=db.pwd||LOCK_PASS; }
     fillForm();
+    const _m0=MESES[0];
     buildMeses(db.contrato.inicio);
+    // Se o início da vigência veio da nuvem e mudou a lista de meses,
+    // reabre no primeiro mês ainda não assinado.
+    if(MESES[0]!==_m0){ activeIMRPeriod=primeiroPeriodoAberto(); activeAreaPeriod=activeIMRPeriod;
+      const _is=document.getElementById('imrPeriodSel'); if(_is)_is.innerHTML='';
+      const _ms=document.getElementById('matPeriodSel'); if(_ms)_ms.innerHTML='';
+    } else syncPeriodoAtual();
     applyLockUI();
     if(activeTab==='materiais') renderMateriais();
     else if(activeTab==='imr') renderIMR();
@@ -459,9 +469,9 @@ const ANOS=[
 
 // ─── CONSTANTES DE ÁREA FÍSICA ────────────────────────────────────
 const AREA_GRUPOS=[
-  '44h – Seg a Sex (variação no turno para cumprimento das 4h excedentes)',
+  'Em escala de 12/36H de Domingo a Domingo',
+  '44 (quarenta e quatro) horas – segunda a sexta-feira, com variação no turno para cumprimento das 4 (quatro) horas excedentes',
   '44h – 8h de Seg a Sex e 4h aos Sábados',
-  '44h – Seg a Sex (outro regime de escala)',
 ];
 const _AREA_BASE=[
   {tipo:'INTERNO',cod:'A.1',desc:'Ordinária',                 ins:'s/insalubrid.'},
@@ -525,7 +535,9 @@ let db={
 // ─── UTILITÁRIOS ─────────────────────────────────────────────────
 const BRL  = n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n||0);
 const BR2  = n=>new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0);
-const fl2  = n=>Math.floor((n||0)*100)/100;
+// Trunca em 2 casas, mas tira antes o ruído de ponto flutuante
+// (192 × 0,87 = 16703,999999… em JS, que truncava para 167,03).
+const fl2  = n=>Math.floor(+(((n||0)*100).toFixed(6)))/100;
 const gv   = id=>document.getElementById(id)?.value||'';
 const escH = s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const unNome=uid=>db.unidades[uid-1]?.nome||`Unidade ${uid}`;
@@ -635,6 +647,8 @@ function autosave(){coleta();localStorage.setItem('imr_atlantica-34-25-nupem',JS
 function onInicioChange(){
   autosave(); // garante que db.contrato.inicio já está atualizado
   buildMeses(db.contrato.inicio);
+  activeIMRPeriod=primeiroPeriodoAberto(); activeAreaPeriod=activeIMRPeriod;
+  const _s=document.getElementById('imrPeriodSel'); if(_s)_s.innerHTML='';
   for(let u=1;u<=N;u++) renderMateriais(u);
 }
 function loadDB(){
@@ -1275,6 +1289,23 @@ function crecheSaldoAcum(period,u){
 let activeIMRPeriod=MESES[0];
 let activeIMRUnit=1;
 
+// Primeiro mês ainda não assinado — é por ele que o formulário abre, já que
+// os meses enviados saem da tela enquanto travado.
+function primeiroPeriodoAberto(){
+  for(const m of MESES){
+    let assinado=false;
+    const pm=db.imr&&db.imr[m];
+    if(pm) for(const u in pm){ const a=pm[u]&&pm[u].assinatura; if(a&&a.nome) assinado=true; }
+    if(!assinado) return m;
+  }
+  return MESES[0];
+}
+// Alinha o período em exibição com os meses do contrato
+function syncPeriodoAtual(){
+  if(!MESES.includes(activeIMRPeriod)) activeIMRPeriod=MESES[0];
+  if(!activeAreaPeriod||!MESES.includes(activeAreaPeriod)) activeAreaPeriod=activeIMRPeriod;
+}
+
 function renderIMR(period,unit){
   if(period!==undefined) activeIMRPeriod=period;
   if(unit!==undefined)   activeIMRUnit=unit;
@@ -1710,12 +1741,14 @@ function saveUpd(mes,u,val){getLanc(mes,u).valorAtualizado=val;autosave();}
 
 // ─── TRAVA ────────────────────────────────────────────────────────
 let globalLocked=false,globalPwd='';
+// O formulário sempre abre travado. Senha padrão de destravamento (igual ao
+// 22/26); se já houver uma senha definida neste formulário, qualquer uma das
+// duas destrava.
+const LOCK_PASS='123456';
 const LOCK_FIELDS=['empresa','contrato','inicio','fiscal','headerUpdate','headerOrg','headerMain'];
 function lockAll(){
-  const pwd=prompt('Defina uma senha para travar o formulário (mín. 4 caracteres):');
-  if(!pwd||pwd.length<4){alert('Senha inválida.');return;}
-  globalPwd=pwd;globalLocked=true;applyLock();
-  db.locked=true;db.pwd=pwd;autosave(); // persiste a trava (permanece travado ao recarregar)
+  globalLocked=true;applyLock();
+  db.locked=true;autosave(); // persiste a trava (o formulário já abre travado)
   document.getElementById('btnLock').style.display='none';
   document.getElementById('btnUnlock').style.display='inline-block';
   document.getElementById('btnLimpar').style.display='none';
@@ -1724,9 +1757,10 @@ function lockAll(){
 }
 function unlockAll(){
   const pwd=prompt('Digite a senha para desbloquear:');
-  if(pwd!==globalPwd){alert('❌ Senha incorreta.');return;}
-  globalLocked=false;globalPwd='';applyLock();
-  db.locked=false;db.pwd='';autosave(); // persiste o destravamento
+  if(pwd===null) return;
+  if(pwd!==globalPwd&&pwd!==LOCK_PASS){alert('❌ Senha incorreta.');return;}
+  globalLocked=false;applyLock();
+  db.locked=false;autosave(); // vale só nesta sessão: ao recarregar volta travado
   document.getElementById('btnLock').style.display='inline-block';
   document.getElementById('btnUnlock').style.display='none';
   updateLimparBtn();
@@ -2153,7 +2187,7 @@ function totalAreaPeriod(period){
     const lanc=(aU.lancamentos||{})[period]||{};
     AREA_LINHAS.forEach(function(ln){
       const m2a=+(lanc[ln.key]||0);
-      const vm2=getAreaVm2(u,ln.codeKey,period);
+      const vm2=getAreaVm2(u,ln.key,period);
       total=fl2(total+fl2(m2a*vm2));
     });
   }
@@ -2166,15 +2200,17 @@ function getAreaLanc(mes,u){
 }
 
 // ── Histórico de Valor m² (compartilhado entre Diurno e Vespertino do mesmo código) ──
-function getAreaVm2Hist(u,ck){
+function getAreaVm2Hist(u,k){
   const d=getAreaU(u);
-  // retrocompatibilidade: se havia valorM2 direto no contrato, migra
-  if(!d.vm2hist[ck]){
-    const oldD=d.contrato[ck+'_d'];
+  if(!d.vm2hist[k]){
+    // retrocompatibilidade: histórico antigo por código, ou valorM2 no contrato
+    const ck=k.replace(/_(d|v)$/,'');
+    const antigo=(ck!==k&&d.vm2hist[ck]&&d.vm2hist[ck].length)?d.vm2hist[ck]:null;
+    const oldD=d.contrato[k];
     const seed=(oldD&&oldD.valorM2)||0;
-    d.vm2hist[ck]=seed?[{mesInicio:MESES[0],valor:seed}]:[];
+    d.vm2hist[k]=antigo?JSON.parse(JSON.stringify(antigo)):(seed?[{mesInicio:MESES[0],valor:seed}]:[]);
   }
-  return d.vm2hist[ck];
+  return d.vm2hist[k];
 }
 function getAreaVm2(u,ck,mes){
   const hist=getAreaVm2Hist(u,ck);
@@ -2231,20 +2267,18 @@ function openAreaBulkPrecoModal(u){
 function closeAreaBulkPrecoModal(){document.getElementById('modalAreaBulkPreco').classList.remove('open');}
 function renderAreaBulkPrecoModal(){
   const u=_areaPrecoU;
-  const seen=[];
   let h='<table style="width:100%;border-collapse:collapse;font-size:10px;">';
-  h+='<tr style="background:#1f3864;color:#fff;"><th style="padding:4px 6px;text-align:left;">Cód.</th><th style="padding:4px 6px;text-align:left;min-width:140px;">Descrição</th><th style="padding:4px 6px;font-size:9px;">Regime</th><th style="padding:4px 6px;text-align:right;">Valor atual</th><th style="padding:4px 6px;">Novo Valor m²</th></tr>';
+  h+='<tr style="background:#1f3864;color:#fff;"><th style="padding:4px 6px;text-align:left;">Cód.</th><th style="padding:4px 6px;text-align:left;min-width:140px;">Descrição</th><th style="padding:4px 6px;font-size:9px;">Turno / Insalubridade</th><th style="padding:4px 6px;font-size:9px;">Regime</th><th style="padding:4px 6px;text-align:right;">Valor atual</th><th style="padding:4px 6px;">Novo Valor m²</th></tr>';
   AREA_LINHAS.forEach(function(ln){
-    if(!ln.isFirst||seen.includes(ln.codeKey)) return;
-    seen.push(ln.codeKey);
-    const latest=getAreaLatestVm2(u,ln.codeKey);
+    const latest=getAreaLatestVm2(u,ln.key);
     const regime=AREA_GRUPOS[ln.grupo].substring(0,30)+'…';
     h+='<tr style="border-bottom:1px solid #e0e8f0;">';
-    h+='<td style="padding:3px 6px;font-weight:bold;color:#1f3864;">'+escH(ln.cod)+'</td>';
-    h+='<td style="padding:3px 6px;">'+escH(ln.desc)+'</td>';
+    h+='<td style="padding:3px 6px;font-weight:bold;color:#1f3864;">'+escH(getAreaLinhaVal(u,ln.key,'cod'))+'</td>';
+    h+='<td style="padding:3px 6px;">'+escH(getAreaLinhaVal(u,ln.key,'desc'))+'</td>';
+    h+='<td style="padding:3px 6px;font-size:9px;color:#666;">'+escH(getAreaLinhaVal(u,ln.key,'turno'))+' / '+escH(getAreaLinhaVal(u,ln.key,'ins'))+'</td>';
     h+='<td style="padding:3px 6px;font-size:9px;color:#666;">'+escH(regime)+'</td>';
     h+='<td style="padding:3px 6px;text-align:right;color:#888;">'+BRL(latest)+'</td>';
-    h+='<td style="padding:3px 4px;"><input class="mi r" type="number" step="0.01" min="0" placeholder="'+latest+'" id="areabp_'+ln.codeKey+'" style="width:90px;text-align:right;"></td>';
+    h+='<td style="padding:3px 4px;"><input class="mi r" type="number" step="0.01" min="0" placeholder="'+latest+'" id="areabp_'+ln.key+'" style="width:90px;text-align:right;"></td>';
     h+='</tr>';
   });
   h+='</table>';
@@ -2253,10 +2287,8 @@ function renderAreaBulkPrecoModal(){
 function applyAreaBulkPaste(){
   const raw=document.getElementById('areaBulkPasteArea').value;
   const vals=raw.split(/\r?\n/).map(function(l){return l.trim().replace(',','.');});
-  const seen=[];
-  AREA_LINHAS.forEach(function(ln){if(!ln.isFirst||seen.includes(ln.codeKey))return;seen.push(ln.codeKey);});
-  seen.forEach(function(ck,idx){
-    const inp=document.getElementById('areabp_'+ck);
+  AREA_LINHAS.forEach(function(ln,idx){
+    const inp=document.getElementById('areabp_'+ln.key);
     const v=vals[idx]; if(!inp||v===undefined||v==='') return;
     const n=parseFloat(v); if(!isNaN(n)&&n>0) inp.value=n;
   });
@@ -2264,8 +2296,7 @@ function applyAreaBulkPaste(){
 function confirmAreaBulkPreco(){
   const mes=document.getElementById('areaBulkMes').value;
   const u=_areaPrecoU;
-  const seen=[];
-  AREA_LINHAS.forEach(function(ln){if(!ln.isFirst||seen.includes(ln.codeKey))return;seen.push(ln.codeKey);});
+  const seen=AREA_LINHAS.map(function(ln){return ln.key;});
   let updated=0;
   seen.forEach(function(ck){
     const inp=document.getElementById('areabp_'+ck);
@@ -2281,7 +2312,7 @@ function confirmAreaBulkPreco(){
   });
   if(!updated){alert('Nenhum valor preenchido.');return;}
   autosave(); closeAreaBulkPrecoModal(); renderAreaForm(activeAreaPeriod,u);
-  alert('✅ '+updated+' código(s) atualizado(s) a partir de '+mes+'!');
+  alert('✅ '+updated+' linha(s) atualizada(s) a partir de '+mes+'!');
 }
 
 function renderArea(){
@@ -2326,10 +2357,10 @@ function renderAreaForm(period,u){
   _linhas.forEach(function(ln){
     const c=contrato[ln.key]||{};
     const m2c=+(c.m2||0);
-    const vm2Hist=getAreaVm2Hist(u,ln.codeKey);
+    const vm2Hist=getAreaVm2Hist(u,ln.key);
     const multiVm2=vm2Hist.length>1;
-    const vm2AtPeriod=getAreaVm2(u,ln.codeKey,period);  // preço válido no período exibido
-    const latestVm2=getAreaLatestVm2(u,ln.codeKey);
+    const vm2AtPeriod=getAreaVm2(u,ln.key,period);  // preço válido no período exibido
+    const latestVm2=getAreaLatestVm2(u,ln.key);
     const m2a=+(lanc[ln.key]||0);
     const vl=fl2(m2a*vm2AtPeriod);
     totalM2C=fl2(totalM2C+m2c);
@@ -2372,7 +2403,7 @@ function renderAreaForm(period,u){
     if(!globalLocked && !multiVm2){
       h+='<input class="mi r" type="number" step="0.01" min="0" value="'+(vm2AtPeriod||'')+'" placeholder="0" '
         +'style="width:74px;text-align:center;'+(ln.isFirst?'font-weight:bold;':'')+'" '
-        +'onchange="setAreaVm2Base('+u+',\''+ln.codeKey+'\',+this.value||0)">';
+        +'onchange="setAreaVm2Base('+u+',\''+ln.key+'\',+this.value||0)">';
     }else{
       h+=(ln.isFirst?'<b>':'')+BRL(vm2AtPeriod)+(ln.isFirst?'</b>':'')
         +(multiVm2&&!globalLocked?' <small style="color:#888;">(via Atualizar Preços)</small>':'');
@@ -2406,14 +2437,14 @@ function renderAreaForm(period,u){
 // ─── INICIALIZAÇÃO ────────────────────────────────────────────────
 loadDB();fillForm();
 buildMeses(db.contrato.inicio); // ajusta meses conforme início de vigência salvo
+activeIMRPeriod=primeiroPeriodoAberto(); // abre no primeiro mês ainda não assinado
+activeAreaPeriod=activeIMRPeriod;
 updateLimparBtn(); // rótulo/visibilidade do botão Limpar conforme a aba inicial
-// Restaura o estado de trava salvo — permanece travado ao recarregar/reentrar no sistema
-if(db.locked){
-  globalLocked=true; globalPwd=db.pwd||''; applyLock();
-  document.getElementById('btnLock').style.display='none';
-  document.getElementById('btnUnlock').style.display='inline-block';
-  document.getElementById('btnLimpar').style.display='none';
-}
+// O formulário SEMPRE abre travado (destravar: senha 123456 ou a senha já definida)
+globalLocked=true; globalPwd=db.pwd||LOCK_PASS; applyLock();
+document.getElementById('btnLock').style.display='none';
+document.getElementById('btnUnlock').style.display='inline-block';
+document.getElementById('btnLimpar').style.display='none';
 if(INIT_LOCKED&&INIT_DATA_EXPORT){
   Object.assign(db,INIT_DATA_EXPORT);fillForm();
   globalPwd=INIT_PWD;globalLocked=true;applyLock();
