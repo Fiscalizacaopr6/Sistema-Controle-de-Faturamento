@@ -160,7 +160,7 @@ table.grid input.ci.lbl-inp{text-align:left;font-weight:bold;color:#7a2e12;}
     <span class="tab-info" id="tabInfo">—</span>
     <span id="cloudStatus" style="font-size:10px;color:#1565c0;font-weight:bold;white-space:nowrap;"></span>
     <button class="print-btn no-print" onclick="window.print()">🖨 Imprimir / PDF</button>
-    <button class="lock-btn unlocked" id="lockBtn" onclick="toggleLock()">🔓 Destravado</button>
+    <button class="lock-btn unlocked" id="lockBtn" onclick="toggleLock()" title="Travar o formulário (senha 123456)">🔓 Destravado</button>
     <span id="visBox" class="vis-box" style="display:none"><label for="selVisivel">Período do fiscal:</label><select id="selVisivel" onchange="setAbaVisivel(this.value)"></select></span>
     <span class="tab-hint">Preencha as células em amarelo. Notas, percentuais e valores são calculados.</span>
   </div>
@@ -308,6 +308,11 @@ const STORAGE_KEY='IMR_NUTRY_5622_RU';
 let state=null;
 let currentTab=0; // 0..NUM_MONTHS-1 = mês ; 'ref' = referência
 let abaVisivel=0;  // período único que o fiscal vê enquanto o formulário está travado
+// Trava automática: o formulário abre SEMPRE travado (senha 123456). manterTravado
+// só vira false se o usuário destravar de propósito nesta sessão (assim uma
+// atualização vinda da nuvem não o retrava no meio da edição).
+const SENHA_PADRAO='123456';
+let manterTravado=true;
 
 /* ── período em branco ── */
 function newScores(nRows){
@@ -661,20 +666,21 @@ function limparPeriodo(mi){
 /* ═══════════════════ TRAVA ═══════════════════ */
 function applyLockUI(){
   const b=document.getElementById('lockBtn');
-  if(state.locked){ b.textContent='🔒 Travado'; b.className='lock-btn locked'; }
-  else { b.textContent='🔓 Destravado'; b.className='lock-btn unlocked'; }
+  if(state.locked){ b.textContent='🔒 Travado'; b.className='lock-btn locked'; b.title='Desbloquear (senha do servidor da PR-6)'; }
+  else { b.textContent='🔓 Destravado'; b.className='lock-btn unlocked'; b.title='Travar o formulário (senha 123456)'; }
   // trava só os campos de CONFIGURAÇÃO do contrato; Fiscal de contrato continua editável
   ['periodo','subtitle'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=state.locked; });
   const fc=document.getElementById('fiscal'); if(fc) fc.disabled=false;
 }
 function toggleLock(){
   if(!state.locked){
-    const pwd=prompt('Defina uma senha para TRAVAR o formulário (deixe em branco para travar sem senha):');
-    if(pwd===null) return;
-    state.locked=true; state.pwd=pwd||'';
+    state.locked=true; state.pwd=SENHA_PADRAO; manterTravado=true;
+    currentTab=abaDoFiscal();
   } else {
-    if(state.pwd){ const t=prompt('Digite a senha para DESTRAVAR:'); if(t===null) return; if(t!==state.pwd){ alert('Senha incorreta.'); return; } }
-    state.locked=false;
+    const t=prompt('Digite a senha do servidor da PR-6 para DESTRAVAR:');
+    if(t===null) return;
+    if(t!==state.pwd && t!==SENHA_PADRAO){ alert('❌ Senha incorreta.'); return; }
+    state.locked=false; manterTravado=false;
   }
   persist(); applyLockUI(); render();
 }
@@ -715,6 +721,10 @@ function applyData(pd){
 function loadState(){
   state=defaultState();
   try{ const raw=localStorage.getItem(STORAGE_KEY); if(raw) applyData(JSON.parse(raw)); }catch(e){}
+  // trava por padrão: toda abertura começa travada (senha 123456), para que
+  // qualquer pessoa que abrir encontre o formulário bloqueado
+  state.locked=true; state.pwd=SENHA_PADRAO; manterTravado=true;
+  currentTab=abaDoFiscal();
   const fc=document.getElementById('fiscal'); if(fc) fc.value=state.fiscal;
 }
 
@@ -755,6 +765,8 @@ function applyRemote(payload){
   if(editing){ remotePending=payload; return; }
   applyingRemote=true;
   applyData(payload);
+  // mantém travado por padrão, a não ser que o usuário tenha destravado nesta sessão
+  if(manterTravado){ state.locked=true; state.pwd=SENHA_PADRAO; }
   applyLockUI();
   render();
   saveState();
