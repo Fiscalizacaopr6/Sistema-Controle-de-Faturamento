@@ -1390,9 +1390,9 @@ function updateIMRResults(period,unit){
   for(let u=1;u<=N;u++) matVal+=totalMes(period,u);
   matVal=fl2(matVal);
   // O total da aba Área já é o valor mensal contratado (MO + material);
-  // a mão de obra é esse total menos o material do período.
+  // a mão de obra é esse total menos o Previsto/mês da aba Materiais.
   const areaVal=fl2(totalAreaPeriod(period));
-  const moVal=fl2(areaVal-matVal);
+  const moVal=fl2(areaVal-totalPrevistoMesTodos());
   const dias=Math.min(30,Math.max(0,+(d.diasTrabalhados)||0));
   const moEfetivo=dias>0?fl2(moVal*dias/30):moVal;
   const totalReemb=crecheTotalMes(period,unit);      // Enc×ValEnc + Serv×ValServ
@@ -1431,9 +1431,9 @@ function renderIMRForm(){
   for(let uu=1;uu<=N;uu++) matVal+=totalMes(period,uu);
   matVal=fl2(matVal);
   // O total da aba Área já é o valor mensal contratado (MO + material);
-  // a mão de obra é esse total menos o material do período.
+  // a mão de obra é esse total menos o Previsto/mês da aba Materiais.
   const areaVal=fl2(totalAreaPeriod(period));
-  const moVal=fl2(areaVal-matVal);
+  const moVal=fl2(areaVal-totalPrevistoMesTodos());
   const dias=Math.min(30,Math.max(0,+(d.diasTrabalhados)||0));
   const moEfetivo=dias>0?fl2(moVal*dias/30):moVal;
   const retido=crecheCarry(period,u,'retido');       // herdado do mês anterior
@@ -1592,7 +1592,7 @@ function renderIMRForm(){
       <td id="imr_contratado_${u}">${BRL(areaVal)}</td>
     </tr>
     <tr class="imr-calc-row">
-      <td>Valor mensal c/ mão de Obra (R$) <small style="color:#555;font-weight:normal">— Área − material em ${period}</small></td>
+      <td>Valor mensal c/ mão de Obra (R$) <small style="color:#555;font-weight:normal">— Área − Previsto/mês da aba Materiais</small></td>
       <td id="imr_mo_${u}">${BRL(moVal)}</td>
     </tr>
     <tr class="imr-calc-row" id="imr_mo_prop_row_${u}" style="display:${dias>0&&dias<30?'':'none'}">
