@@ -306,7 +306,7 @@ const GROUP_KEYS=[['g1a','g1b'],['g2a','g2b'],['g3a','g3b']];
 
 const STORAGE_KEY='IMR_NUTRY_5622_RU';
 let state=null;
-let currentTab=0; // 0..NUM_MONTHS-1 = mês ; 'ref' = referência
+let currentTab=0; // 0..NUM_MONTHS-1 = mês
 let abaVisivel=0;  // período único que o fiscal vê enquanto o formulário está travado
 // Trava automática: o formulário abre SEMPRE travado (senha 123456). manterTravado
 // só vira false se o usuário destravar de propósito nesta sessão (assim uma
@@ -421,11 +421,8 @@ function renderTabs(){
     b.onclick=()=>{ if(state.locked) return; currentTab=i; render(); };
     bar.appendChild(b);
   }
-  const r=document.createElement('button');
-  r.className='tab-btn special'+(currentTab==='ref'?' active':'');
-  r.textContent='📑 Faixas / Pontuação';
-  r.onclick=()=>{ currentTab='ref'; render(); };
-  bar.appendChild(r);
+  // (a aba "📑 Faixas / Pontuação" foi retirada; as faixas continuam no
+  // quadro "FAIXA DE AJUSTE DE PAGAMENTO" dentro de cada período)
   renderSeletorVisivel();
 }
 function render(){
