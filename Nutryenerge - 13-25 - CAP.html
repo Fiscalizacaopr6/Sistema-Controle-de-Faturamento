@@ -115,6 +115,21 @@ textarea.ocorr:disabled{background:#f0f0f0;color:#555;}
 .clear-btn{font-size:11px;padding:6px 18px;background:#b71c1c;color:#fff;border:none;border-radius:3px;cursor:pointer;font-weight:bold;margin-top:14px;}
 .clear-btn:hover{opacity:.85;}
 .clear-btn:disabled{background:#ccc;cursor:not-allowed;}
+.sign-btn{font-size:11px;padding:6px 18px;background:#1b5e20;color:#fff;border:none;border-radius:3px;cursor:pointer;font-weight:bold;margin-top:14px;}
+.sign-btn:hover{opacity:.85;}
+.btn-bar-imr{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+
+/* ── SELETOR DO PERÍODO DO FISCAL ── */
+.vis-box{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#7a2e12;font-weight:bold;}
+.vis-box select{font-size:10px;padding:1px 3px;}
+
+/* ── ASSINATURAS ── */
+.approval-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;}
+.approval-cell{border:1px solid #b98;border-radius:4px;padding:6px 10px;background:#fff7f2;}
+.approval-cell label{font-weight:bold;color:#7a2e12;display:block;margin-bottom:4px;font-size:11px;}
+.carimbo{border:2px solid #1b5e20;border-radius:5px;background:#eafbe9;color:#1b5e20;font-weight:bold;font-size:10px;line-height:1.4;padding:6px 8px;text-align:center;transform:rotate(-1.2deg);}
+.ass-pend{font-size:10px;color:#888;font-style:italic;padding:6px 2px;}
+.ass-dh{font-size:11px;font-weight:bold;color:#333;padding:6px 2px;}
 .add-btn{margin:6px 0;font-size:11px;padding:5px 14px;background:#7a2e12;color:#fff;border:none;border-radius:3px;cursor:pointer;font-weight:bold;}
 .add-btn:hover{background:#b5502e;}
 table.grid td.rm{border:none;background:#fff;padding:0 2px;}
@@ -133,6 +148,7 @@ table.grid input.ci.lbl-inp{text-align:left;font-weight:bold;color:#7a2e12;}
   body{background:#fff;}
   .page{width:auto;box-shadow:none;margin:0;padding:0;}
   .tabbar,.tab-nav,.no-print{display:none!important;}
+  .clear-btn,.sign-btn,.btn-bar-imr,.add-btn,.rm-btn,#assModal{display:none!important;}
 }
 </style>
 </head>
@@ -144,7 +160,8 @@ table.grid input.ci.lbl-inp{text-align:left;font-weight:bold;color:#7a2e12;}
     <span class="tab-info" id="tabInfo">—</span>
     <span id="cloudStatus" style="font-size:10px;color:#1565c0;font-weight:bold;white-space:nowrap;"></span>
     <button class="print-btn no-print" onclick="window.print()">🖨 Imprimir / PDF</button>
-    <button class="lock-btn unlocked" id="lockBtn" onclick="toggleLock()">🔓 Destravado</button>
+    <button class="lock-btn unlocked" id="lockBtn" onclick="toggleLock()" title="Travar o formulário (senha 123456)">🔓 Destravado</button>
+    <span id="visBox" class="vis-box" style="display:none"><label for="selVisivel">Período do fiscal:</label><select id="selVisivel" onchange="setAbaVisivel(this.value)"></select></span>
     <span class="tab-hint">Preencha as células em amarelo. Notas, percentuais e valores são calculados.</span>
   </div>
   <div class="tabbar" id="tabbar"></div>
@@ -173,6 +190,23 @@ table.grid input.ci.lbl-inp{text-align:left;font-weight:bold;color:#7a2e12;}
   <!-- conteúdo -->
   <div id="content"></div>
 
+</div>
+
+<!-- ══ MODAL DE ASSINATURA ══ -->
+<div id="assModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border:2px solid #7a2e12;border-radius:8px;width:360px;max-width:92vw;padding:18px 20px;font-family:Arial;box-shadow:0 8px 30px rgba(0,0,0,.4);">
+    <div style="font-size:14px;font-weight:bold;color:#7a2e12;margin-bottom:4px;">✍️ Assinatura do Fiscal Operacional</div>
+    <div style="font-size:11px;color:#555;margin-bottom:12px;">Informe seu <b>SIAPE</b> e a <b>senha</b> cadastrada na tela de Assinaturas.</div>
+    <label style="font-size:11px;font-weight:bold;color:#7a2e12;display:block;">SIAPE</label>
+    <input type="text" id="assSiapeInp" inputmode="numeric" autocomplete="off" style="width:100%;margin:2px 0 10px;padding:7px;border:1px solid #aaa;border-radius:4px;font-family:Arial;font-size:12px;">
+    <label style="font-size:11px;font-weight:bold;color:#7a2e12;display:block;">Senha</label>
+    <input type="password" id="assSenhaInp" autocomplete="off" onkeydown="if(event.key==='Enter')confirmarAssinatura()" style="width:100%;margin:2px 0 6px;padding:7px;border:1px solid #aaa;border-radius:4px;font-family:Arial;font-size:12px;">
+    <div id="assMsg" style="font-size:11px;min-height:16px;margin:4px 0;color:#555;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+      <button onclick="fecharAssinatura()" style="padding:7px 14px;border:1px solid #999;background:#eee;border-radius:4px;cursor:pointer;font-family:Arial;">Cancelar</button>
+      <button id="assBtn" onclick="confirmarAssinatura()" style="padding:7px 18px;border:none;background:#7a2e12;color:#fff;border-radius:4px;cursor:pointer;font-weight:bold;font-family:Arial;">Assinar</button>
+    </div>
+  </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -270,7 +304,13 @@ const GROUP_KEYS=[['g1a','g1b'],['g2a','g2b'],['g3a','g3b']];
 
 const STORAGE_KEY='IMR_NUTRY_1325_CAP';
 let state=null;
-let currentTab=0; // 0..NUM_MONTHS-1 = mês ; 'ref' = referência
+let currentTab=0; // 0..NUM_MONTHS-1 = mês
+let abaVisivel=0;  // período único que o fiscal vê enquanto o formulário está travado
+// Trava automática: o formulário abre SEMPRE travado (senha 123456). manterTravado
+// só vira false se o usuário destravar de propósito nesta sessão (assim uma
+// atualização vinda da nuvem não o retrava no meio da edição).
+const SENHA_PADRAO='123456';
+let manterTravado=true;
 
 /* ── período em branco ── */
 function newScores(nRows){
@@ -282,7 +322,8 @@ function blankPeriod(idx, nRows){
   nRows = nRows || RU_DEFAULT.length;
   const qtd=[]; for(let i=0;i<nRows;i++) qtd.push(['','','']);        // [bolsistas, estudantes, servidores] por unidade
   const unit=[]; for(let i=0;i<nRows;i++) unit.push(DEFAULT_UNIT[i]!=null?DEFAULT_UNIT[i]:''); // valor unitário base por unidade
-  return {periodo:defaultPeriodo(idx), subtitle:DEFAULT_SUBTITLE, subDesc:DEFAULT_SUBDESC, qtd, unit, scores:newScores(nRows), ocorr:''};
+  return {periodo:defaultPeriodo(idx), subtitle:DEFAULT_SUBTITLE, subDesc:DEFAULT_SUBDESC, qtd, unit, scores:newScores(nRows), ocorr:'',
+          opCarimbo:'', assFiscalOp:'', assFiscalOpMat:'', dataAprov:''};
 }
 function defaultState(){
   const faturRows=RU_DEFAULT.map(o=>({nome:o.nome, curto:o.curto})); // unidades (compartilhadas entre os meses)
@@ -348,9 +389,26 @@ function faturamento(period){
 }
 
 /* ═══════════════════ RENDER ═══════════════════ */
+function abaDoFiscal(){ const i=Number(abaVisivel); return (i>=0&&i<NUM_MONTHS)?i:0; }
+function renderSeletorVisivel(){
+  const box=document.getElementById('visBox'), sel=document.getElementById('selVisivel');
+  if(!box||!sel) return;
+  box.style.display=state.locked?'none':'inline-flex';
+  if(state.locked) return;
+  let h='';
+  for(let i=0;i<NUM_MONTHS;i++){
+    const ass=(state.months[i]&&state.months[i].opCarimbo)?' ✓':'';
+    h+='<option value="'+i+'"'+(i===abaDoFiscal()?' selected':'')+'>'+esc(state.months[i].periodo||('Período '+(i+1)))+ass+'</option>';
+  }
+  sel.innerHTML=h;
+}
+function setAbaVisivel(v){ abaVisivel=Number(v); persist(); renderSeletorVisivel(); }
 function renderTabs(){
   const bar=document.getElementById('tabbar'); bar.innerHTML='';
-  state.months.forEach((mo,i)=>{
+  // travado: o fiscal enxerga um período por vez (o liberado); destravado, todas as abas
+  const ini=state.locked?abaDoFiscal():0, fim=state.locked?abaDoFiscal():NUM_MONTHS-1;
+  for(let i=ini;i<=fim;i++){
+    const mo=state.months[i];
     const lbl=mo.periodo||''; const parts=lbl.split('/');
     const abbr=parts[0]?parts[0].trim().slice(0,3):('M'+(i+1));
     const yy=parts[1]?parts[1].trim().slice(2):'';
@@ -358,16 +416,16 @@ function renderTabs(){
     b.className='tab-btn'+(currentTab===i?' active':'');
     b.innerHTML='<b>'+esc(abbr)+'</b><span>'+(yy?'/'+esc(yy):'')+'</span>';
     b.title=lbl;
-    b.onclick=()=>{ currentTab=i; render(); };
+    b.onclick=()=>{ if(state.locked) return; currentTab=i; render(); };
     bar.appendChild(b);
-  });
-  const r=document.createElement('button');
-  r.className='tab-btn special'+(currentTab==='ref'?' active':'');
-  r.textContent='📑 Faixas / Pontuação';
-  r.onclick=()=>{ currentTab='ref'; render(); };
-  bar.appendChild(r);
+  }
+  // (a aba "📑 Faixas / Pontuação" foi retirada; as faixas continuam no
+  // quadro "FAIXA DE AJUSTE DE PAGAMENTO" dentro de cada período)
+  renderSeletorVisivel();
 }
 function render(){
+  // travado: o fiscal fica sempre no período liberado
+  if(state.locked && currentTab!=='ref') currentTab=abaDoFiscal();
   renderTabs();
   const info=document.getElementById('tabInfo');
   const content=document.getElementById('content');
@@ -486,8 +544,22 @@ function periodHTML(mi){
   h+='<div class="instrucao">Obrigatório principalmente quando a fiscalização apontar falhas na execução (notas inferiores a 3). Relate todas as falhas ocorridas durante a execução do objeto.</div>';
   h+='<textarea class="ocorr" oninput="setOcorr('+mi+',this.value)" placeholder="Descreva as ocorrências do período...">'+esc(p.ocorr)+'</textarea>';
 
-  /* ── 5) LIMPAR ── */
-  h+='<div><button class="clear-btn" onclick="limparPeriodo('+mi+')">🧹 Limpar quantitativo e notas</button></div>';
+  /* ── 5) APROVAÇÃO E ASSINATURAS ── */
+  h+='<div class="sec-title"><span>APROVAÇÃO E ASSINATURAS</span></div>';
+  h+='<div class="approval-row">';
+  h+='<div class="approval-cell"><label>Fiscal Operacional</label>';
+  h+= p.opCarimbo ? ('<div class="carimbo">'+esc(p.opCarimbo).replace(/\n/g,'<br>')+'</div>')
+                  : '<div class="ass-pend">Pendente de assinatura eletrônica.</div>';
+  h+='</div>';
+  h+='<div class="approval-cell"><label>Data e hora</label><div class="ass-dh">'+(p.dataAprov?esc(p.dataAprov):'—')+'</div></div>';
+  h+='</div>';
+
+  /* ── 6) BOTÕES ── */
+  h+='<div class="btn-bar-imr">';
+  // o botão de limpar fica oculto com a planilha travada
+  if(!state.locked) h+='<button class="clear-btn" onclick="limparPeriodo('+mi+')">🧹 Limpar quantitativo e notas</button>';
+  h+='<button class="sign-btn" onclick="abrirAssinatura()">✍️ Assinar e enviar</button>';
+  h+='</div>';
 
   return h;
 }
@@ -589,31 +661,33 @@ function limparPeriodo(mi){
 /* ═══════════════════ TRAVA ═══════════════════ */
 function applyLockUI(){
   const b=document.getElementById('lockBtn');
-  if(state.locked){ b.textContent='🔒 Travado'; b.className='lock-btn locked'; }
-  else { b.textContent='🔓 Destravado'; b.className='lock-btn unlocked'; }
+  if(state.locked){ b.textContent='🔒 Travado'; b.className='lock-btn locked'; b.title='Desbloquear (senha do servidor da PR-6)'; }
+  else { b.textContent='🔓 Destravado'; b.className='lock-btn unlocked'; b.title='Travar o formulário (senha 123456)'; }
   // trava só os campos de CONFIGURAÇÃO do contrato; Fiscal de contrato continua editável
   ['periodo','subtitle'].forEach(id=>{ const el=document.getElementById(id); if(el) el.disabled=state.locked; });
   const fc=document.getElementById('fiscal'); if(fc) fc.disabled=false;
 }
 function toggleLock(){
   if(!state.locked){
-    const pwd=prompt('Defina uma senha para TRAVAR o formulário (deixe em branco para travar sem senha):');
-    if(pwd===null) return;
-    state.locked=true; state.pwd=pwd||'';
+    state.locked=true; state.pwd=SENHA_PADRAO; manterTravado=true;
+    currentTab=abaDoFiscal();
   } else {
-    if(state.pwd){ const t=prompt('Digite a senha para DESTRAVAR:'); if(t===null) return; if(t!==state.pwd){ alert('Senha incorreta.'); return; } }
-    state.locked=false;
+    const t=prompt('Digite a senha do servidor da PR-6 para DESTRAVAR:');
+    if(t===null) return;
+    if(t!==state.pwd && t!==SENHA_PADRAO){ alert('❌ Senha incorreta.'); return; }
+    state.locked=false; manterTravado=false;
   }
   persist(); applyLockUI(); render();
 }
 
 /* ═══════════════════ PERSISTÊNCIA ═══════════════════ */
-function collectData(){ return {v:1, fiscal:state.fiscal, locked:state.locked, pwd:state.pwd, faturRows:state.faturRows, months:state.months}; }
+function collectData(){ return {v:1, fiscal:state.fiscal, locked:state.locked, pwd:state.pwd, abaVisivel:abaVisivel, faturRows:state.faturRows, months:state.months}; }
 function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData())); }catch(e){} }
 function applyData(pd){
   if(!pd) return;
   state.fiscal=pd.fiscal||'';
   state.locked=!!pd.locked; state.pwd=pd.pwd||'';
+  abaVisivel=Math.min(Math.max(0, pd.abaVisivel|0), NUM_MONTHS-1);
   // unidades (compatível com formato antigo sem faturRows)
   if(Array.isArray(pd.faturRows) && pd.faturRows.length){
     state.faturRows=pd.faturRows.map(o=> (o&&typeof o==='object') ? {nome:o.nome||'', curto:o.curto||''} : {nome:String(o||''), curto:''});
@@ -631,6 +705,10 @@ function applyData(pd){
       if(Array.isArray(src.unit)) src.unit.forEach((u,ri)=>{ if(ri<dst.unit.length) dst.unit[ri]=(u==null?'':u); });
       if(src.scores) Object.keys(dst.scores).forEach(key=>{ if(Array.isArray(src.scores[key])) src.scores[key].forEach((row,ir)=>{ if(dst.scores[key][ir]&&Array.isArray(row)) row.forEach((val,ui)=>{ if(ui<state.faturRows.length) dst.scores[key][ir][ui]=(val==null?3:Number(val)); }); }); });
       dst.ocorr=src.ocorr||'';
+      dst.opCarimbo=src.opCarimbo||'';
+      dst.assFiscalOp=src.assFiscalOp||'';
+      dst.assFiscalOpMat=src.assFiscalOpMat||'';
+      dst.dataAprov=src.dataAprov||'';
     }
   }
   const fc=document.getElementById('fiscal'); if(fc) fc.value=state.fiscal;
@@ -638,6 +716,10 @@ function applyData(pd){
 function loadState(){
   state=defaultState();
   try{ const raw=localStorage.getItem(STORAGE_KEY); if(raw) applyData(JSON.parse(raw)); }catch(e){}
+  // trava por padrão: toda abertura começa travada (senha 123456), para que
+  // qualquer pessoa que abrir encontre o formulário bloqueado
+  state.locked=true; state.pwd=SENHA_PADRAO; manterTravado=true;
+  currentTab=abaDoFiscal();
   const fc=document.getElementById('fiscal'); if(fc) fc.value=state.fiscal;
 }
 
@@ -678,6 +760,8 @@ function applyRemote(payload){
   if(editing){ remotePending=payload; return; }
   applyingRemote=true;
   applyData(payload);
+  // mantém travado por padrão, a não ser que o usuário tenha destravado nesta sessão
+  if(manterTravado){ state.locked=true; state.pwd=SENHA_PADRAO; }
   applyLockUI();
   render();
   saveState();
@@ -694,6 +778,77 @@ function pushCloud(){
 function scheduleCloud(){ if(!cloudReady) return; clearTimeout(cloudSaveTimer); cloudSaveTimer=setTimeout(pushCloud,700); }
 function persist(){ saveState(); if(!applyingRemote) scheduleCloud(); }
 document.addEventListener('focusout', function(){ if(remotePending){ const p=remotePending; remotePending=null; setTimeout(()=>applyRemote(p),50); } });
+
+/* ═══ ASSINATURA ELETRÔNICA (valida SIAPE + senha no nó /assinaturas) ═══ */
+// A senha nunca trafega: compara-se o mesmo hash gravado pela tela de Assinaturas
+// (SHA-256 de 'pr6:'+SIAPE+':'+senha; fallback FNV em contexto não seguro).
+const ASSINATURAS_URL='https://fiscalizacao-d9a39-default-rtdb.firebaseio.com/assinaturas.json';
+function hashSenha(senha, siape){
+  var txt='pr6:'+siape+':'+senha;
+  if(window.crypto&&window.crypto.subtle&&window.TextEncoder){
+    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  var h1=0x811c9dc5, h2=0x01000193;
+  for(var i=0;i<txt.length;i++){ h1=((h1^txt.charCodeAt(i))*16777619)>>>0; h2=((h2+txt.charCodeAt(i)*(i+7))*2246822519)>>>0; }
+  return Promise.resolve('fnv:'+('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8));
+}
+function setAssMsg(kind,txt){ var el=document.getElementById('assMsg'); if(!el) return; el.style.color=(kind==='err'?'#b71c1c':(kind==='ok'?'#1b5e20':'#555')); el.textContent=txt; }
+function periodoLabelIdx(i){ return (state.months[i]&&state.months[i].periodo)||('Período '+(i+1)); }
+function abrirAssinatura(){
+  if(currentTab==='ref') return;
+  // Assinar funciona mesmo com o formulário travado (a assinatura não altera
+  // os campos travados — só estampa o carimbo do Fiscal Operacional).
+  var prox=(currentTab+1<NUM_MONTHS)?periodoLabelIdx(currentTab+1):null;
+  var aviso='Enviar o período '+periodoLabelIdx(currentTab)+'?\n\n'
+    +(prox?('Depois de enviado, este mês sai da tela e aparece '+prox+' para preenchimento.')
+          :'Depois de enviado, este mês sai da tela. Era o último período previsto no formulário.')
+    +'\n\nPara rever os meses já enviados, entrar em contato com o servidor responsável.';
+  if(!confirm(aviso)) return;
+  document.getElementById('assSiapeInp').value='';
+  document.getElementById('assSenhaInp').value='';
+  setAssMsg('','');
+  document.getElementById('assModal').style.display='flex';
+  setTimeout(function(){ var el=document.getElementById('assSiapeInp'); if(el) el.focus(); },50);
+}
+function fecharAssinatura(){ var m=document.getElementById('assModal'); if(m) m.style.display='none'; }
+function confirmarAssinatura(){
+  var siape=(document.getElementById('assSiapeInp').value||'').trim();
+  var senha=document.getElementById('assSenhaInp').value||'';
+  if(!siape||!senha){ setAssMsg('err','Preencha SIAPE e senha.'); return; }
+  var btn=document.getElementById('assBtn'); var ol=btn.textContent; btn.disabled=true; btn.textContent='Verificando…';
+  setAssMsg('','Verificando…');
+  Promise.all([ fetch(ASSINATURAS_URL,{cache:'no-store'}).then(function(r){ return r.json(); }), hashSenha(senha,siape) ])
+    .then(function(res){
+      var data=res[0]||{}, hash=res[1], achou=null;
+      Object.keys(data||{}).forEach(function(k){
+        var r=data[k]; if(!r) return;
+        if(String(r.siape||'').trim()===siape && r.senhaHash && r.senhaHash===hash) achou=r;
+      });
+      if(!achou){ setAssMsg('err','SIAPE ou senha incorretos (ou SIAPE sem assinatura cadastrada).'); btn.disabled=false; btn.textContent=ol; return; }
+      aplicarAssinatura(achou); btn.disabled=false; btn.textContent=ol;
+    })
+    .catch(function(e){ console.error('assinatura:',e); setAssMsg('err','Não foi possível verificar a assinatura. Verifique a conexão.'); btn.disabled=false; btn.textContent=ol; });
+}
+function aplicarAssinatura(r){
+  if(currentTab==='ref') return;
+  var agora=new Date();
+  var dh=agora.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  var p=state.months[currentTab];
+  p.opCarimbo='Serviço atestado por '+(r.nome||'')+'\nSIAPE '+(r.siape||'')+' — '+(r.cargo||'')+'\nEm '+dh;
+  p.assFiscalOp=r.nome||'';
+  p.assFiscalOpMat='SIAPE '+(r.siape||'')+' — '+(r.cargo||'');
+  p.dataAprov=dh;
+  // enviado: o período sai da tela do fiscal e o mês seguinte entra no lugar
+  if(currentTab===abaDoFiscal() && currentTab+1<NUM_MONTHS){
+    abaVisivel=currentTab+1; currentTab=abaVisivel;
+  }
+  persist();
+  render();
+  fecharAssinatura();
+  setCloudStatus('✍️ Assinado por '+(r.nome||'')+' em '+dh);
+}
 
 /* ═══════════════════ REFERÊNCIA ═══════════════════ */
 function refHTML(){
