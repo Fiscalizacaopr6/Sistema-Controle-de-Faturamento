@@ -615,6 +615,8 @@ const INIT_DATA=null;/*§DATA§*/
 
 // ─── CONSTANTES ──────────────────────────────────────────────────
 const NUM_PERIODS = 60;
+// Jornada de 40h semanais (TA 01/26): 200 horas-mes por posto.
+const HORAS_MES = 200;
 const PESOS = {
   g1_1:0.40, g1_2:0.35, g1_3:0.25,
   g2_1:0.40, g2_2:0.20, g2_3:0.40,
@@ -963,8 +965,8 @@ function computeDerived(s){
   let somaDesc=0, somaMensal=0; const postoCalc=[];
   (s.postos||[]).forEach(p=>{
     const qtde=parseFloat(p.qtde)||0, vlrUnit=parseFloat(p.vlrUnit)||0, semCob=parseFloat(p.semCob)||0;
-    const contratadas=qtde*220;
-    const vhora=qtde>0?floor2(vlrUnit/220):0;
+    const contratadas=qtde*HORAS_MES;
+    const vhora=qtde>0?floor2(vlrUnit/HORAS_MES):0;
     const mensal=qtde*vlrUnit;
     const descFalta=vhora*semCob;
     let vdesc=0;
