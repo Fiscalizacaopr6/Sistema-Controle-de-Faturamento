@@ -498,6 +498,14 @@ const AREA_LINHAS=(()=>{
   return arr;
 })();
 
+// Dois serviços da planilha que não entram no grid por m²: têm valor mensal
+// fixo (contratado) e valor liberado no mês. Somados às 60 linhas de área,
+// fecham o valor mensal do contrato.
+const AREA_SERVICOS=[
+  {key:'sv_rss',      desc:'Serviço de coleta de Resíduos Interna – RSS e Coleta Coletiva'},
+  {key:'sv_telhados', desc:'Serviço de limpeza de telhados e áreas externas em altura'},
+];
+
 // ─── REGRAS DE FORNECIMENTO ───────────────────────────────────────
 // Retorna quantos meses consecutivos preencher ao digitar uma quantidade
 function getSpread(itemText, startIdx){
@@ -2140,7 +2148,8 @@ function getAreaU(u){
 }
 // Retorna valor de campo (cod/desc/turno/ins) com override por unidade
 function getAreaLinhaVal(u,key,field){
-  const ln=AREA_LINHAS.find(function(l){return l.key===key;});
+  const ln=AREA_LINHAS.find(function(l){return l.key===key;})
+        ||AREA_SERVICOS.find(function(l){return l.key===key;});
   const def=ln?(ln[field]||''):'';
   if(!db.area||!db.area[u]||!db.area[u].linhaData) return def;
   const ovr=db.area[u].linhaData[key];
@@ -2164,6 +2173,7 @@ function totalAreaPeriod(period){
       const vm2=getAreaVm2(u,ln.key,period);
       total=fl2(total+fl2(m2a*vm2));
     });
+    AREA_SERVICOS.forEach(function(sv){ total=fl2(total+ +(lanc[sv.key]||0)); });
   }
   return total;
 }
@@ -2308,7 +2318,7 @@ function renderAreaForm(period,u){
   const lanc=getAreaLanc(period,u);
   const lk=globalLocked?'disabled':'';
 
-  let totalM2C=0,totalM2A=0,totalVL=0;
+  let totalM2C=0,totalM2A=0,totalVL=0,totalVLC=0;
 
   let h='<div class="sec-title"><span>CONTROLE DE ÁREA FÍSICA LIMPA – '+escH(unNome(u))+' – '+period+'</span></div>';
   h+='<div style="overflow-x:auto;">';
@@ -2342,6 +2352,7 @@ function renderAreaForm(period,u){
     totalM2C=fl2(totalM2C+m2c);
     totalM2A=fl2(totalM2A+m2a);
     totalVL=fl2(totalVL+vl);
+    totalVLC=fl2(totalVLC+fl2(m2c*vm2AtPeriod));
 
     if(ln.grupo!==lastGrupo){
       lastGrupo=ln.grupo; lastTipo='__';
@@ -2391,10 +2402,33 @@ function renderAreaForm(period,u){
     h+='</tr>';
   });
 
+  // ── SERVIÇOS (valor mensal fixo, fora do grid por m²) ──
+  const _svs=_areaPrintMode
+    ? AREA_SERVICOS.filter(function(sv){ return +((contrato[sv.key]||{}).valor||0)>0; })
+    : AREA_SERVICOS;
+  if(_svs.length){
+    h+='<tr class="area-secao-hdr"><td colspan="8">SERVIÇOS</td></tr>';
+    _svs.forEach(function(sv){
+      const valC=+((contrato[sv.key]||{}).valor||0);
+      const valA=+(lanc[sv.key]||0);
+      totalVLC=fl2(totalVLC+valC);
+      totalVL=fl2(totalVL+valA);
+      h+='<tr class="area-row-d">';
+      h+='<td class="area-cod"></td>';
+      h+='<td class="area-desc" style="padding:1px 3px;"><input class="mi" value="'+escH(getAreaLinhaVal(u,sv.key,'desc'))+'" '+lk+' style="width:155px;font-size:10px;" oninput="setAreaLinhaData('+u+',\''+sv.key+'\',\'desc\',this.value)"></td>';
+      h+='<td></td><td></td>';
+      h+='<td style="text-align:center;color:#888;font-size:10px;">—</td>';
+      h+='<td style="padding:2px 6px;text-align:center;font-size:10px;"><input class="mi r" type="number" step="0.01" min="0" value="'+(valC||'')+'" placeholder="0" '+lk+' style="width:90px;text-align:center;font-weight:bold;" onchange="setAreaContrato('+u+',\''+sv.key+'\',\'valor\',+this.value||0)"></td>';
+      h+='<td style="text-align:center;color:#888;font-size:10px;">—</td>';
+      h+='<td style="padding:2px 4px;"><input class="mi r" type="number" step="0.01" min="0" value="'+(valA||'')+'" placeholder="0" style="width:90px;text-align:right;" onchange="setAreaLanc(\''+period+'\','+u+',\''+sv.key+'\',+this.value||0)"></td>';
+      h+='</tr>';
+    });
+  }
+
   h+='<tr class="area-total-row">';
   h+='<td colspan="4" style="text-align:right;"><b>TOTAL</b></td>';
   h+='<td style="text-align:right;font-weight:bold;">'+BR2(totalM2C)+' m²</td>';
-  h+='<td></td>';
+  h+='<td class="area-calc" style="font-size:11px;">'+BRL(totalVLC)+'</td>';
   h+='<td style="text-align:right;font-weight:bold;">'+BR2(totalM2A)+' m²</td>';
   h+='<td class="area-calc" style="font-size:11px;">'+BRL(totalVL)+'</td>';
   h+='</tr>';
