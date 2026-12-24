@@ -897,7 +897,7 @@ function renderMateriais(uid){
     h+=`<button class="add-btn" style="background:#b26a00;" onclick="openBulkPrecoModal(${u})">🔄 Atualizar Preços</button>`;
     h+=`</div>`;
   }
-  h+=assinaturaBlocoHTML(activeIMRPeriod,u);
+  h+=assinaturaBlocoHTML(activeIMRPeriod,IMR_UNICO);
   document.getElementById('matContent').innerHTML=h;
   applyStickyHeader();
 }
@@ -1288,7 +1288,13 @@ function crecheSaldoAcum(period,u){
 }
 
 let activeIMRPeriod=MESES[0];
-let activeIMRUnit=1;
+// Neste contrato ha 4 planilhas de material (CCS, BIORIO, ODONTO, CPMP),
+// mas UM UNICO IMR e UMA UNICA folha de Area por mes, como na planilha
+// modelo. As abas IMR e Area trabalham sempre nesta unidade de referencia
+// (a 1a, CCS — o mesmo rotulo que a planilha usa no campo UNIDADE) e nao
+// exibem pilulas de unidade; so a aba Materiais e por unidade.
+const IMR_UNICO=1;
+let activeIMRUnit=IMR_UNICO;
 
 // Primeiro mês ainda não assinado — é por ele que o formulário abre, já que
 // os meses enviados saem da tela enquanto travado.
@@ -1327,17 +1333,10 @@ function renderIMR(period,unit){
   const _msel=document.getElementById('matPeriodSel');
   if(_msel&&_msel.options.length===MESES.length) _msel.value=activeIMRPeriod;
 
-  // Pills de unidade (só as cadastradas)
-  const _disp=unidadesParaExibir();
-  if(!_disp.includes(activeIMRUnit)) activeIMRUnit=_disp[0];
+  // IMR unico do contrato: sem pilulas de unidade
+  activeIMRUnit=IMR_UNICO;
   const pills=document.getElementById('imrPills');
-  if(pills){
-    let ph='';
-    _disp.forEach(i=>{
-      ph+=`<div class="unit-pill${i===activeIMRUnit?' active':''}" onclick="renderIMR(undefined,${i})">${escH(unNome(i))}</div>`;
-    });
-    pills.innerHTML=ph;
-  }
+  if(pills){ pills.innerHTML=''; pills.style.display='none'; }
 
   renderIMRForm();
 }
@@ -1943,26 +1942,17 @@ function buildPrintDoc(){
   let html='';
   // A. Materiais
   units.forEach(u=>{ html+=matSheetHTML(u); });
-  // B. IMR — reaproveita renderIMRForm() por unidade
-  const savedIMR=activeIMRUnit;
-  units.forEach(u=>{
-    activeIMRUnit=u; renderIMRForm();
-    const inner=document.getElementById('imrContent').innerHTML;
-    html+=`<section class="print-sheet sheet-port">${printHeaderHTML(u)}${inner}</section>`;
-  });
-  activeIMRUnit=savedIMR; renderIMRForm();
-  // C. Área — reaproveita renderAreaForm(period,u) por unidade.
+  // B. IMR — folha unica do contrato
+  activeIMRUnit=IMR_UNICO; renderIMRForm();
+  html+=`<section class="print-sheet sheet-port">${printHeaderHTML(IMR_UNICO)}${document.getElementById('imrContent').innerHTML}</section>`;
+  // C. Área — folha unica do contrato.
   // No PDF, mostra só as linhas com valor na coluna M² (contratado).
   const per=activeAreaPeriod||MESES[0];
-  const savedArea=activeAreaUnit;
   _areaPrintMode=true;
-  units.forEach(u=>{
-    renderAreaForm(per,u);
-    const inner=document.getElementById('areaContent').innerHTML;
-    html+=`<section class="print-sheet sheet-port">${printHeaderHTML(u)}${inner}</section>`;
-  });
+  renderAreaForm(per,IMR_UNICO);
+  html+=`<section class="print-sheet sheet-port">${printHeaderHTML(IMR_UNICO)}${document.getElementById('areaContent').innerHTML}</section>`;
   _areaPrintMode=false;
-  renderAreaForm(per,savedArea);
+  renderAreaForm(per,IMR_UNICO);
   return html;
 }
 
@@ -1986,33 +1976,10 @@ function fitAllSheets(){
 }
 
 let _pendingMatSalvo=false;
-// PDF de 3 páginas — uma folha por aba (Materiais, IMR e Área), da unidade e
-// do período em exibição. Cada folha é reduzida para caber em 1 página A4.
-function buildPrintDoc3(){
-  const u=activeIMRUnit||activeMatUnit||1;
-  const per=activeIMRPeriod||MESES[0];
-  let html='';
-  // 1) Materiais
-  const mat=matSheetHTML(u);
-  html+=mat||`<section class="print-sheet sheet-port">${printHeaderHTML(u)}<div class="p-title">MATERIAIS – ${escH(unNome(u))}</div><p style="font-size:10px;">Nenhum material lançado.</p></section>`;
-  // 2) IMR
-  const savedIMRUnit=activeIMRUnit;
-  activeIMRUnit=u; renderIMRForm();
-  html+=`<section class="print-sheet sheet-port">${printHeaderHTML(u)}${document.getElementById('imrContent').innerHTML}</section>`;
-  activeIMRUnit=savedIMRUnit; renderIMRForm();
-  // 3) Área
-  const savedAreaUnit=activeAreaUnit;
-  _areaPrintMode=true;
-  renderAreaForm(per,u);
-  html+=`<section class="print-sheet sheet-port">${printHeaderHTML(u)}${document.getElementById('areaContent').innerHTML}</section>`;
-  _areaPrintMode=false;
-  renderAreaForm(per,savedAreaUnit);
-  return html;
-}
 function salvarPDF(){
   coleta();
   const pa=document.getElementById('printArea');
-  pa.innerHTML=buildPrintDoc3();
+  pa.innerHTML=buildPrintDoc();   // 4 folhas de Materiais + 1 IMR + 1 Área
   document.body.classList.add('printing');
   fitAllSheets();
   _pendingMatSalvo=false;
@@ -2324,11 +2291,13 @@ function confirmAreaBulkPreco(){
 
 function renderArea(){
   if(!activeAreaPeriod||!MESES.includes(activeAreaPeriod)) activeAreaPeriod=MESES[0];
-  {const _d=unidadesParaExibir(); if(!_d.includes(activeAreaUnit)) activeAreaUnit=_d[0];}
+  // Area unica do contrato: sem pilulas de unidade
+  activeAreaUnit=IMR_UNICO;
   const sel=document.getElementById('areaPeriodSel');
   if(sel) sel.innerHTML=MESES.map(m=>'<option value="'+m+'"'+(m===activeAreaPeriod?' selected':'')+'>'+m+'</option>').join('');
-  renderPills('areaPills',activeAreaUnit,function(u){activeAreaUnit=u;renderAreaForm(activeAreaPeriod,u);});
-  renderAreaForm(activeAreaPeriod,activeAreaUnit);
+  const pills=document.getElementById('areaPills');
+  if(pills){ pills.innerHTML=''; pills.style.display='none'; }
+  renderAreaForm(activeAreaPeriod,IMR_UNICO);
 }
 
 let _areaPrintMode=false; // no PDF, filtra as linhas da Área p/ só as com M² preenchido
