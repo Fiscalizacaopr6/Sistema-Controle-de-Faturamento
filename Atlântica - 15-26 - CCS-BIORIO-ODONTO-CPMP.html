@@ -58,6 +58,7 @@ body{font-family:Arial,sans-serif;font-size:11px;background:#e8e8e8;color:#000;}
 .mat-tbl td.calc.neg,.mat-tbl td.neg{background:#ffebee;color:#c62828;font-weight:bold;text-align:center;}
 /* célula com valor auto-propagado */
 .mat-tbl td.auto-filled{background:#edf4ff;}
+.area-tbl td.herdado{background:#edf4ff;}
 .mat-tbl th.mh-total{background:#1a3564;font-size:9px;padding:3px 2px;color:#b8d0f0;font-weight:normal;text-align:center;}
 .mat-tbl th.mh-name{width:62px;font-size:8.5px;background:#2e4e8a;padding:3px 2px;font-weight:bold;text-align:center;}
 
@@ -2167,16 +2168,35 @@ function totalAreaPeriod(period){
   let total=0;
   for(let u=1;u<=N;u++){
     const aU=db.area[u]; if(!aU) continue;
-    const lanc=(aU.lancamentos||{})[period]||{};
     AREA_LINHAS.forEach(function(ln){
-      const m2a=+(lanc[ln.key]||0);
+      const m2a=areaAferidoM2(u,ln.key,period);
       const vm2=getAreaVm2(u,ln.key,period);
       total=fl2(total+fl2(m2a*vm2));
     });
-    AREA_SERVICOS.forEach(function(sv){ total=fl2(total+ +(lanc[sv.key]||0)); });
+    AREA_SERVICOS.forEach(function(sv){ total=fl2(total+areaAferidoServico(u,sv.key,period)); });
   }
   return total;
 }
+// ── Aferido com herança do contratado ────────────────────────────
+// Enquanto o fiscal não lança a aferição do mês, vale o contratado (é o que
+// a planilha faz por fórmula). Qualquer valor lançado, inclusive 0, prevalece.
+function areaAferidoHerdado(lanc,key){
+  const v=lanc?lanc[key]:undefined;
+  return (v===undefined||v===null||v==='');
+}
+function areaAferidoM2(u,key,mes){
+  const d=(db.area||{})[u]; if(!d) return 0;
+  const lanc=(d.lancamentos||{})[mes]||{};
+  if(!areaAferidoHerdado(lanc,key)) return +(lanc[key]||0);
+  return +(((d.contrato||{})[key]||{}).m2||0);
+}
+function areaAferidoServico(u,key,mes){
+  const d=(db.area||{})[u]; if(!d) return 0;
+  const lanc=(d.lancamentos||{})[mes]||{};
+  if(!areaAferidoHerdado(lanc,key)) return +(lanc[key]||0);
+  return +(((d.contrato||{})[key]||{}).valor||0);
+}
+
 function getAreaLanc(mes,u){
   const d=getAreaU(u);
   if(!d.lancamentos[mes]) d.lancamentos[mes]={};
@@ -2224,8 +2244,12 @@ function setAreaContrato(u,key,field,val){
   autosave();
   renderAreaForm(activeAreaPeriod,u);
 }
+// Aferido vazio = herda o contratado; por isso limpar o campo APAGA o
+// lançamento em vez de gravar 0. Um 0 digitado continua valendo 0.
 function setAreaLanc(mes,u,key,val){
-  getAreaLanc(mes,u)[key]=val;
+  const lanc=getAreaLanc(mes,u);
+  if(val===''||val===null||val===undefined) delete lanc[key];
+  else lanc[key]=+val||0;
   autosave();
   renderAreaForm(mes,u);
 }
@@ -2347,7 +2371,8 @@ function renderAreaForm(period,u){
     const multiVm2=vm2Hist.length>1;
     const vm2AtPeriod=getAreaVm2(u,ln.key,period);  // preço válido no período exibido
     const latestVm2=getAreaLatestVm2(u,ln.key);
-    const m2a=+(lanc[ln.key]||0);
+    const herdado=areaAferidoHerdado(lanc,ln.key);
+    const m2a=herdado?m2c:+(lanc[ln.key]||0);
     const vl=fl2(m2a*vm2AtPeriod);
     totalM2C=fl2(totalM2C+m2c);
     totalM2A=fl2(totalM2A+m2a);
@@ -2397,7 +2422,7 @@ function renderAreaForm(period,u){
     }
     h+='</td>';
     // M² aferido
-    h+='<td style="padding:2px 4px;"><input class="mi r" type="number" step="0.01" min="0" value="'+(m2a||'')+'" placeholder="0" style="width:78px;text-align:right;" onchange="setAreaLanc(\''+period+'\','+u+',\''+ln.key+'\',+this.value||0)"></td>';
+    h+='<td class="'+(herdado?'herdado':'')+'" style="padding:2px 4px;" title="'+(herdado?'Herdado do M² contratado — digite para sobrescrever':'')+'"><input class="mi r" type="number" step="0.01" min="0" value="'+(m2a||'')+'" placeholder="0" style="width:78px;text-align:right;" onchange="setAreaLanc(\''+period+'\','+u+',\''+ln.key+'\',this.value)"></td>';
     h+='<td class="area-calc">'+BRL(vl)+'</td>';
     h+='</tr>';
   });
@@ -2410,7 +2435,8 @@ function renderAreaForm(period,u){
     h+='<tr class="area-secao-hdr"><td colspan="8">SERVIÇOS</td></tr>';
     _svs.forEach(function(sv){
       const valC=+((contrato[sv.key]||{}).valor||0);
-      const valA=+(lanc[sv.key]||0);
+      const svHerdado=areaAferidoHerdado(lanc,sv.key);
+      const valA=svHerdado?valC:+(lanc[sv.key]||0);
       totalVLC=fl2(totalVLC+valC);
       totalVL=fl2(totalVL+valA);
       h+='<tr class="area-row-d">';
@@ -2420,7 +2446,7 @@ function renderAreaForm(period,u){
       h+='<td style="text-align:center;color:#888;font-size:10px;">—</td>';
       h+='<td style="padding:2px 6px;text-align:center;font-size:10px;"><input class="mi r" type="number" step="0.01" min="0" value="'+(valC||'')+'" placeholder="0" '+lk+' style="width:90px;text-align:center;font-weight:bold;" onchange="setAreaContrato('+u+',\''+sv.key+'\',\'valor\',+this.value||0)"></td>';
       h+='<td style="text-align:center;color:#888;font-size:10px;">—</td>';
-      h+='<td style="padding:2px 4px;"><input class="mi r" type="number" step="0.01" min="0" value="'+(valA||'')+'" placeholder="0" style="width:90px;text-align:right;" onchange="setAreaLanc(\''+period+'\','+u+',\''+sv.key+'\',+this.value||0)"></td>';
+      h+='<td class="'+(svHerdado?'herdado':'')+'" style="padding:2px 4px;" title="'+(svHerdado?'Herdado do valor contratado — digite para sobrescrever':'')+'"><input class="mi r" type="number" step="0.01" min="0" value="'+(valA||'')+'" placeholder="0" style="width:90px;text-align:right;" onchange="setAreaLanc(\''+period+'\','+u+',\''+sv.key+'\',this.value)"></td>';
       h+='</tr>';
     });
   }
