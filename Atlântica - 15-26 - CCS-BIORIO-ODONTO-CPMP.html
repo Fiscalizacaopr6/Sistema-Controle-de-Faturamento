@@ -223,7 +223,7 @@ input[type=number]{-moz-appearance:textfield;}
   </div>
   <div class="header-update">
     <input type="text" id="headerUpdate" value="ATUALIZADO CONFORME TERMO INICIAL DE CONTRATO"
-      title="Editar aplica deste período em diante (cascata). O período segue o seletor das abas IMR/Área."
+      title="A frase é a mesma nas três abas e começa igual à do mês anterior. Editar vale deste mês em diante — os meses anteriores não mudam."
       style="width:100%;border:none;background:transparent;font-size:10px;color:#c00;font-style:italic;text-align:center;font-family:Arial;outline:none;font-weight:bold;"
       oninput="onHeaderUpdateInput()">
   </div>
@@ -591,6 +591,7 @@ function consumoAno(u,itemId,aIdx){
 // Só alinha os seletores e as variáveis — quem redesenha é o chamador.
 function syncPeriodoTelas(mes){
   activeIMRPeriod=mes; activeAreaPeriod=mes;
+  if(typeof syncHdrPeriod==='function') setTimeout(syncHdrPeriod,0);
   const a=document.getElementById('imrPeriodSel');  if(a&&a.options.length) a.value=mes;
   const b=document.getElementById('matPeriodSel');  if(b&&b.options.length) b.value=mes;
   const c=document.getElementById('areaPeriodSel'); if(c&&c.options.length) c.value=mes;
@@ -718,18 +719,23 @@ function refreshHeaderBar(){
   const el=document.getElementById('headerUpdate');
   if(el) el.value=effHeaderUpdate(hdrPeriodIdx);
 }
-// Sincroniza qual período a barra reflete conforme a aba/seletor ativos
+// A barra reflete SEMPRE o período único das abas (Materiais/IMR/Área andam
+// juntos por syncPeriodoTelas), inclusive nas abas Contrato e Relatório.
+// Assim a frase é a mesma em todas as abas e não "volta" ao padrão ao trocar de aba.
 function syncHdrPeriod(){
-  let idx=0;
-  if(activeTab==='imr')  idx=MESES.indexOf(activeIMRPeriod);
-  else if(activeTab==='area') idx=MESES.indexOf(activeAreaPeriod);
+  const idx=MESES.indexOf(activeIMRPeriod||activeAreaPeriod||MESES[0]);
   hdrPeriodIdx=(idx>=0?idx:0);
   refreshHeaderBar();
 }
-// Edição na barra: grava um ponto de edição no período atual (cascateia p/ frente)
+// Edição na barra: grava um ponto de edição no período atual (cascateia p/ frente,
+// nunca para trás). Se o texto voltar a ser igual ao do mês anterior, o ponto some
+// — o mês volta a simplesmente herdar o anterior.
 function onHeaderUpdateInput(){
   if(!db.headerUpdates) db.headerUpdates={};
-  db.headerUpdates[hdrPeriodIdx]=document.getElementById('headerUpdate').value;
+  const v=document.getElementById('headerUpdate').value;
+  const anterior=hdrPeriodIdx>0?effHeaderUpdate(hdrPeriodIdx-1):DEFAULT_HDR;
+  if(hdrPeriodIdx>0&&v===anterior) delete db.headerUpdates[hdrPeriodIdx];
+  else db.headerUpdates[hdrPeriodIdx]=v;
   autosave();
 }
 
@@ -2416,7 +2422,6 @@ function setAreaLanc(mes,u,key,val){
 }
 function onAreaPeriodChange(mes){
   syncPeriodoTelas(mes);
-  if(activeTab==='area'){ const i=MESES.indexOf(mes); hdrPeriodIdx=(i>=0?i:0); refreshHeaderBar(); }
   renderAreaForm(mes,IMR_UNICO);
   // IMR e Materiais acompanham o mesmo mês
   if(document.getElementById('imrContent')) renderIMRForm();
