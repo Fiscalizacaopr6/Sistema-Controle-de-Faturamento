@@ -469,12 +469,18 @@ const ANOS=[
 ];
 
 // ─── CONSTANTES DE ÁREA FÍSICA ────────────────────────────────────
-// Regimes conforme as abas de ÁREA do TA 02/26
+// Regimes conforme as abas de ÁREA (Termo Inicial + TA 01/26).
+// As chaves g0..g3 NUNCA mudam — g2 continua sendo o CPMP, mesmo depois de
+// o TA 01/26 ter separado o regime hospitalar (g3), que entra em JAN-27.
 const AREA_GRUPOS=[
   '44 (quarenta e quatro) horas - segunda a sexta-feira, com variação no turno para cumprimento das 4 (quatro) horas excedentes',
   '44 (quarenta e quatro) horas - 8 (oito) horas de segunda a sexta-feira e 4 (quatro) horas aos sábados',
-  '44 (quarenta e quatro) horas - segunda a sexta-feira, com variação no turno para cumprimento das 4 (quatro) horas excedentes',
+  '44 (quarenta e quatro) horas - segunda a sexta-feira, com variação no turno para cumprimento das 4 (quatro) horas excedentes (CPMP)',
+  '44 (quarenta e quatro) horas - segunda a sexta-feira, com variação no turno — ÁREA HOSPITALAR (insalubridade para banheiro e Hospitalar Assemelhada)',
 ];
+// Ordem em que os regimes aparecem na tela/PDF (igual à planilha do TA):
+// CCS seg-sexta, CCS seg-sábado, CCS hospitalar, CPMP.
+const AREA_ORDEM=[0,1,3,2];
 const _AREA_BASE=[
   {tipo:'INTERNO',cod:'A.1',desc:'Ordinária',                 ins:'s/insalubrid.'},
   {tipo:'INTERNO',cod:'A.2',desc:'Salões, Halls e Corredores',ins:'s/insalubrid.'},
@@ -489,13 +495,13 @@ const _AREA_BASE=[
 ];
 const AREA_LINHAS=(()=>{
   const arr=[];
-  for(let g=0;g<3;g++){
+  AREA_ORDEM.forEach(g=>{
     _AREA_BASE.forEach(b=>{
       const ck='g'+g+'_'+b.cod.replace('.','');
       arr.push({key:ck+'_d',codeKey:ck,grupo:g,tipo:b.tipo,cod:b.cod,desc:b.desc,ins:b.ins,turno:'Diurno',   isFirst:true});
       arr.push({key:ck+'_v',codeKey:ck,grupo:g,tipo:b.tipo,cod:b.cod,desc:b.desc,ins:b.ins,turno:'Vespertino',isFirst:false});
     });
-  }
+  });
   return arr;
 })();
 
@@ -581,11 +587,20 @@ function consumoAno(u,itemId,aIdx){
     t+=(+db.lancamentos[MESES[i]]?.[u]?.itens?.[itemId]||0);
   return fl2(t);
 }
-// Seletor de período da aba Materiais (espelha o período do IMR)
+// Período único: Materiais, IMR e Área ficam sempre no mesmo mês.
+// Só alinha os seletores e as variáveis — quem redesenha é o chamador.
+function syncPeriodoTelas(mes){
+  activeIMRPeriod=mes; activeAreaPeriod=mes;
+  const a=document.getElementById('imrPeriodSel');  if(a&&a.options.length) a.value=mes;
+  const b=document.getElementById('matPeriodSel');  if(b&&b.options.length) b.value=mes;
+  const c=document.getElementById('areaPeriodSel'); if(c&&c.options.length) c.value=mes;
+}
+// Seletor de período da aba Materiais (espelha o período do IMR e da Área)
 function onMatPeriodChange(v){
-  activeIMRPeriod=v;
-  const sel=document.getElementById('imrPeriodSel'); if(sel) sel.value=v;
+  syncPeriodoTelas(v);
   renderMateriais(activeMatUnit);
+  if(document.getElementById('imrContent'))  renderIMRForm();
+  if(document.getElementById('areaContent')) renderAreaForm(v,IMR_UNICO);
 }
 // Qty efetiva de um item em um mês: SOMA todos os lançamentos manuais
 // cujo spread de cobertura inclui este mês.
@@ -1341,6 +1356,13 @@ function renderIMR(period,unit){
   }
   const _msel=document.getElementById('matPeriodSel');
   if(_msel&&_msel.options.length===MESES.length) _msel.value=activeIMRPeriod;
+  // a aba Área acompanha o período do IMR
+  if(activeAreaPeriod!==activeIMRPeriod){
+    activeAreaPeriod=activeIMRPeriod;
+    const _asel=document.getElementById('areaPeriodSel');
+    if(_asel&&_asel.options.length) _asel.value=activeIMRPeriod;
+    if(document.getElementById('areaContent')) renderAreaForm(activeAreaPeriod,IMR_UNICO);
+  }
 
   // IMR unico do contrato: sem pilulas de unidade
   activeIMRUnit=IMR_UNICO;
@@ -2188,13 +2210,63 @@ function areaAferidoM2(u,key,mes){
   const d=(db.area||{})[u]; if(!d) return 0;
   const lanc=(d.lancamentos||{})[mes]||{};
   if(!areaAferidoHerdado(lanc,key)) return +(lanc[key]||0);
-  return +(((d.contrato||{})[key]||{}).m2||0);
+  return getAreaCtr(u,key,'m2',mes);
 }
 function areaAferidoServico(u,key,mes){
   const d=(db.area||{})[u]; if(!d) return 0;
   const lanc=(d.lancamentos||{})[mes]||{};
   if(!areaAferidoHerdado(lanc,key)) return +(lanc[key]||0);
-  return +(((d.contrato||{})[key]||{}).valor||0);
+  return getAreaCtr(u,key,'valor',mes);
+}
+
+// ── Histórico do CONTRATADO (M² das linhas e valor mensal dos serviços) ──
+// Mesma ideia do vm2hist: cada entrada vale do mês indicado em diante. É o que
+// permite um termo aditivo mudar a metragem/o valor a partir de um mês, sem
+// apagar o que já foi medido nos meses anteriores.
+// db.area[u].contrato[key] continua guardando o valor do 1º mês (a base).
+function getAreaCtrHist(u,key,field){
+  const d=getAreaU(u);
+  if(!d.ctrhist) d.ctrhist={};
+  if(!d.ctrhist[key]) d.ctrhist[key]=[{mesInicio:MESES[0],valor:+((d.contrato[key]||{})[field]||0)}];
+  return d.ctrhist[key];
+}
+function getAreaCtr(u,key,field,mes){
+  const hist=getAreaCtrHist(u,key,field);
+  if(!hist.length) return 0;
+  const idx=MESES.indexOf(mes);
+  let v=hist[0].valor;
+  for(const e of hist){ if(MESES.indexOf(e.mesInicio)<=idx) v=e.valor; else break; }
+  return +v||0;
+}
+function setAreaCtr(u,key,field,mes,val){
+  const d=getAreaU(u);
+  const hist=getAreaCtrHist(u,key,field);
+  const i=hist.findIndex(function(e){return e.mesInicio===mes;});
+  if(i>=0) hist[i].valor=+val||0; else hist.push({mesInicio:mes,valor:+val||0});
+  hist.sort(function(a,b){return MESES.indexOf(a.mesInicio)-MESES.indexOf(b.mesInicio);});
+  if(!d.contrato[key]) d.contrato[key]={};
+  d.contrato[key][field]=hist[0].valor;   // base = 1º mês do contrato
+  autosave();
+  renderAreaForm(mes,u);
+}
+
+// ── Campos em formato moeda ───────────────────────────────────────
+// Input de texto que mostra R$ 1.234,56 e aceita digitação em pt-BR ou com ponto.
+function parseBRLInput(v){
+  let t=String(v==null?'':v).replace(/[R$\s]/g,'').replace(/\u00a0/g,'');
+  if(t==='') return 0;
+  if(t.indexOf(',')>=0) t=t.replace(/\./g,'').replace(',','.');
+  const x=parseFloat(t);
+  return isNaN(x)?0:x;
+}
+function moneyFocus(el){
+  const v=parseBRLInput(el.value);
+  el.value=v?String(v).replace('.',','):'';
+  if(el.select) el.select();
+}
+function moneyBlur(el){
+  const v=parseBRLInput(el.value);
+  el.value=v?BRL(v):'';
 }
 
 function getAreaLanc(mes,u){
@@ -2238,11 +2310,8 @@ function setAreaVm2Base(u,ck,val){
 }
 
 function setAreaContrato(u,key,field,val){
-  const d=getAreaU(u);
-  if(!d.contrato[key]) d.contrato[key]={m2:0};
-  d.contrato[key][field]=val;
-  autosave();
-  renderAreaForm(activeAreaPeriod,u);
+  // grava no período em exibição (o contratado pode mudar por termo aditivo)
+  setAreaCtr(u,key,field,activeAreaPeriod||MESES[0],val);
 }
 // Aferido vazio = herda o contratado; por isso limpar o campo APAGA o
 // lançamento em vez de gravar 0. Um 0 digitado continua valendo 0.
@@ -2254,9 +2323,12 @@ function setAreaLanc(mes,u,key,val){
   renderAreaForm(mes,u);
 }
 function onAreaPeriodChange(mes){
-  activeAreaPeriod=mes;
+  syncPeriodoTelas(mes);
   if(activeTab==='area'){ const i=MESES.indexOf(mes); hdrPeriodIdx=(i>=0?i:0); refreshHeaderBar(); }
-  renderAreaForm(mes,activeAreaUnit);
+  renderAreaForm(mes,IMR_UNICO);
+  // IMR e Materiais acompanham o mesmo mês
+  if(document.getElementById('imrContent')) renderIMRForm();
+  if(typeof renderMateriais==='function'&&document.getElementById('matContent')) renderMateriais(activeMatUnit);
 }
 
 // ── Modal de Atualização de Preços da Área ──
@@ -2362,11 +2434,10 @@ function renderAreaForm(period,u){
 
   // No PDF, só as linhas que têm valor na coluna M² (contratado)
   const _linhas=_areaPrintMode
-    ? AREA_LINHAS.filter(function(ln){ return +((contrato[ln.key]||{}).m2||0)>0; })
+    ? AREA_LINHAS.filter(function(ln){ return getAreaCtr(u,ln.key,'m2',period)>0; })
     : AREA_LINHAS;
   _linhas.forEach(function(ln){
-    const c=contrato[ln.key]||{};
-    const m2c=+(c.m2||0);
+    const m2c=getAreaCtr(u,ln.key,'m2',period);   // contratado vigente no período
     const vm2Hist=getAreaVm2Hist(u,ln.key);
     const multiVm2=vm2Hist.length>1;
     const vm2AtPeriod=getAreaVm2(u,ln.key,period);  // preço válido no período exibido
@@ -2401,21 +2472,22 @@ function renderAreaForm(period,u){
     h+='</td>';
     // Descrição – editável apenas na linha Diurno
     h+='<td class="area-desc" style="padding:1px 3px;">';
-    if(ln.isFirst) h+='<input class="mi" value="'+escH(valDesc)+'" '+lk+' style="width:155px;font-size:10px;" oninput="setAreaLinhaData('+u+',\''+ln.key+'\',\'desc\',this.value)">';
+    if(ln.isFirst) h+='<input class="mi" value="'+escH(valDesc)+'" '+lk+' title="'+escH(valDesc)+'" style="width:100%;min-width:165px;font-size:10px;" oninput="setAreaLinhaData('+u+',\''+ln.key+'\',\'desc\',this.value)">';
     h+='</td>';
     // Turno – editável em cada linha
     h+='<td style="padding:1px 3px;"><input class="mi" value="'+escH(valTurno)+'" '+lk+' style="width:68px;font-size:10px;" oninput="setAreaLinhaData('+u+',\''+ln.key+'\',\'turno\',this.value)"></td>';
     // Insalubridade – editável em cada linha
     h+='<td style="padding:1px 3px;"><input class="mi" value="'+escH(valIns)+'" '+lk+' style="width:90px;font-size:9px;" oninput="setAreaLinhaData('+u+',\''+ln.key+'\',\'ins\',this.value)"></td>';
     // M² contratado
-    h+='<td style="padding:2px 4px;"><input class="mi r" type="number" step="0.01" min="0" value="'+(m2c||'')+'" placeholder="0" '+lk+' style="width:78px;text-align:right;" onchange="setAreaContrato('+u+',\''+ln.key+'\',\'m2\',+this.value||0)"></td>';
+    h+='<td style="padding:2px 4px;"><input class="mi r" type="number" step="0.01" min="0" value="'+(m2c||'')+'" placeholder="0" '+lk+' style="width:78px;text-align:right;" onchange="setAreaCtr('+u+',\''+ln.key+'\',\'m2\',\''+period+'\',+this.value||0)"></td>';
     // Valor m² – editável (input) com o formulário destravado; texto BRL não editável quando travado.
     // Quando há histórico de preços (>1), continua só por modal "Atualizar Preços".
     h+='<td style="text-align:center;padding:2px 6px;font-size:10px;">';
     if(!globalLocked && !multiVm2){
-      h+='<input class="mi r" type="number" step="0.01" min="0" value="'+(vm2AtPeriod||'')+'" placeholder="0" '
-        +'style="width:74px;text-align:center;'+(ln.isFirst?'font-weight:bold;':'')+'" '
-        +'onchange="setAreaVm2Base('+u+',\''+ln.key+'\',+this.value||0)">';
+      h+='<input class="mi r" type="text" inputmode="decimal" value="'+(vm2AtPeriod?BRL(vm2AtPeriod):'')+'" placeholder="R$ 0,00" '
+        +'style="width:84px;text-align:center;'+(ln.isFirst?'font-weight:bold;':'')+'" '
+        +'onfocus="moneyFocus(this)" onblur="moneyBlur(this)" '
+        +'onchange="setAreaVm2Base('+u+',\''+ln.key+'\',parseBRLInput(this.value))">';
     }else{
       h+=(ln.isFirst?'<b>':'')+BRL(vm2AtPeriod)+(ln.isFirst?'</b>':'')
         +(multiVm2&&!globalLocked?' <small style="color:#888;">(via Atualizar Preços)</small>':'');
@@ -2429,24 +2501,23 @@ function renderAreaForm(period,u){
 
   // ── SERVIÇOS (valor mensal fixo, fora do grid por m²) ──
   const _svs=_areaPrintMode
-    ? AREA_SERVICOS.filter(function(sv){ return +((contrato[sv.key]||{}).valor||0)>0; })
+    ? AREA_SERVICOS.filter(function(sv){ return getAreaCtr(u,sv.key,'valor',period)>0; })
     : AREA_SERVICOS;
   if(_svs.length){
     h+='<tr class="area-secao-hdr"><td colspan="8">SERVIÇOS</td></tr>';
     _svs.forEach(function(sv){
-      const valC=+((contrato[sv.key]||{}).valor||0);
+      const valC=getAreaCtr(u,sv.key,'valor',period);   // contratado vigente no período
       const svHerdado=areaAferidoHerdado(lanc,sv.key);
       const valA=svHerdado?valC:+(lanc[sv.key]||0);
       totalVLC=fl2(totalVLC+valC);
       totalVL=fl2(totalVL+valA);
       h+='<tr class="area-row-d">';
       h+='<td class="area-cod"></td>';
-      h+='<td class="area-desc" style="padding:1px 3px;"><input class="mi" value="'+escH(getAreaLinhaVal(u,sv.key,'desc'))+'" '+lk+' style="width:155px;font-size:10px;" oninput="setAreaLinhaData('+u+',\''+sv.key+'\',\'desc\',this.value)"></td>';
-      h+='<td></td><td></td>';
+      h+='<td class="area-desc" colspan="3" style="padding:1px 3px;"><input class="mi" value="'+escH(getAreaLinhaVal(u,sv.key,'desc'))+'" '+lk+' title="'+escH(getAreaLinhaVal(u,sv.key,'desc'))+'" style="width:100%;min-width:330px;font-size:10px;" oninput="setAreaLinhaData('+u+',\''+sv.key+'\',\'desc\',this.value)"></td>';
       h+='<td style="text-align:center;color:#888;font-size:10px;">—</td>';
-      h+='<td style="padding:2px 6px;text-align:center;font-size:10px;"><input class="mi r" type="number" step="0.01" min="0" value="'+(valC||'')+'" placeholder="0" '+lk+' style="width:90px;text-align:center;font-weight:bold;" onchange="setAreaContrato('+u+',\''+sv.key+'\',\'valor\',+this.value||0)"></td>';
+      h+='<td style="padding:2px 6px;text-align:center;font-size:10px;"><input class="mi r" type="text" inputmode="decimal" value="'+(valC?BRL(valC):'')+'" placeholder="R$ 0,00" '+lk+' style="width:100px;text-align:center;font-weight:bold;" onfocus="moneyFocus(this)" onblur="moneyBlur(this)" onchange="setAreaCtr('+u+',\''+sv.key+'\',\'valor\',\''+period+'\',parseBRLInput(this.value))"></td>';
       h+='<td style="text-align:center;color:#888;font-size:10px;">—</td>';
-      h+='<td class="'+(svHerdado?'herdado':'')+'" style="padding:2px 4px;" title="'+(svHerdado?'Herdado do valor contratado — digite para sobrescrever':'')+'"><input class="mi r" type="number" step="0.01" min="0" value="'+(valA||'')+'" placeholder="0" style="width:90px;text-align:right;" onchange="setAreaLanc(\''+period+'\','+u+',\''+sv.key+'\',this.value)"></td>';
+      h+='<td class="'+(svHerdado?'herdado':'')+'" style="padding:2px 4px;" title="'+(svHerdado?'Herdado do valor contratado — digite para sobrescrever':'')+'"><input class="mi r" type="text" inputmode="decimal" value="'+(valA?BRL(valA):'')+'" placeholder="R$ 0,00" style="width:100px;text-align:right;" onfocus="moneyFocus(this)" onblur="moneyBlur(this)" onchange="setAreaLanc(\''+period+'\','+u+',\''+sv.key+'\',this.value===\'\'?\'\':parseBRLInput(this.value))"></td>';
       h+='</tr>';
     });
   }
