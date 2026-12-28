@@ -752,6 +752,7 @@ function showTab(tab){
   if(pdfBtn) pdfBtn.style.display=(tab==='materiais'||tab==='imr'||tab==='area')?'inline-block':'none';
   const assBtn=document.getElementById('btnAssinar');
   if(assBtn) assBtn.style.display=(tab==='imr')?'inline-block':'none';
+  atualizarBotoesIMR();
   updateLimparBtn();
 }
 
@@ -1470,6 +1471,55 @@ function updateIMRResults(period,unit){
   if(sEl2){sEl2.textContent=BRL(saldoCreche);sEl2.closest('tr').className=`imr-calc-row${saldoCreche<0?' imr-neg':''}`;}
   const wEl=document.getElementById(`imr_creche_warn_${unit}`);
   if(wEl) wEl.style.display=saldoCreche<0?'':'none';
+
+  // Coluna "Aviso de Justificativa" de cada item
+  IMR_ITEMS.forEach(function(item){
+    const el=document.getElementById(`imr_av_${unit}_${item.id}`);
+    if(!el) return;
+    const a=avisoJust((d.itens||{})[item.id]||'');
+    el.textContent=a.t; el.style.color=a.c; el.style.background=a.bg; el.style.fontStyle=a.st;
+  });
+  atualizarBotoesIMR();
+}
+
+// ─── AVISO DE JUSTIFICATIVA ───────────────────────────────
+// Coluna ao lado de "Não se Aplica": diz ao fiscal o que falta em cada item.
+// BOM e N/A ficam Ok; REGULAR e RUIM pedem justificativa no campo de
+// ocorrências no fim do IMR; item sem nota pede a avaliação.
+function avisoJust(v){
+  if(v==='B'||v==='N') return {t:'\u2713 Ok',           c:'#2e7d32',bg:'#f1f8f1',st:'normal'};
+  if(v==='R')          return {t:'\u26a0 Favor inserir justificativa da nota REGULAR no campo de ocorr\u00eancias',c:'#b26500',bg:'#fff8e1',st:'italic'};
+  if(v==='M')          return {t:'\u26a0 Favor inserir justificativa da nota RUIM no campo de ocorr\u00eancias',   c:'#c62828',bg:'#fff1f0',st:'italic'};
+  return {t:'\u2022 Avaliar este item',c:'#9e9e9e',bg:'#fafafa',st:'normal'};
+}
+
+// Pendências que impedem gerar o PDF ou assinar e enviar o período.
+function imrPendencias(period,u){
+  const d=db.imr?.[period]?.[u]||{itens:{}};
+  const p=[];
+  const falta=IMR_ITEMS.filter(function(it){return !(d.itens&&d.itens[it.id]);}).length;
+  if(falta) p.push('Avaliar '+falta+' item(ns) do IMR como BOM, REG, RUIM ou N/A.');
+  // Serventes presentes: só é exigido se houver serventes previstos.
+  const prev=numPrevistoCarry(period,u);
+  const pres=+(d.numPresente||0);
+  if(prev>0&&!pres) p.push('Preencher o número de serventes presentes no mês avaliado.');
+  return p;
+}
+function atualizarBotoesIMR(){
+  const p=imrPendencias(activeIMRPeriod,IMR_UNICO);
+  const msg=p.length?('Pendências do IMR '+activeIMRPeriod+':\n\u2022 '+p.join('\n\u2022 ')):'';
+  ['btnPDF','btnAssinar'].forEach(function(id){
+    const b=document.getElementById(id); if(!b) return;
+    b.disabled=p.length>0;
+    b.style.opacity=p.length?'0.45':'';
+    b.style.cursor=p.length?'not-allowed':'';
+    b.title=msg;
+  });
+  const box=document.getElementById('imrPendBox');
+  if(box){
+    box.style.display=p.length?'':'none';
+    box.innerHTML=p.length?('\u26a0 Para <b>Salvar PDF</b> ou <b>Assinar e Enviar</b> ainda falta:<ul style="margin:4px 0 0 18px;padding:0;">'+p.map(function(x){return '<li>'+escH(x)+'</li>';}).join('')+'</ul>'):'';
+  }
 }
 
 function renderIMRForm(){
@@ -1510,13 +1560,14 @@ function renderIMRForm(){
     <th style="width:75px">REGULAR</th>
     <th style="width:65px">RUIM</th>
     <th style="width:90px">Não se<br>Aplica</th>
+    <th style="width:230px">Aviso de Justificativa</th>
   </tr></thead><tbody>`;
 
   let lastMod='';
   IMR_ITEMS.forEach(item=>{
     if(item.mod!==lastMod){
       lastMod=item.mod;
-      if(item.modLabel) h+=`<tr><td colspan="6" class="imr-mod-hdr">${escH(item.modLabel)}</td></tr>`;
+      if(item.modLabel) h+=`<tr><td colspan="7" class="imr-mod-hdr">${escH(item.modLabel)}</td></tr>`;
     }
     const v=d.itens?.[item.id]||'';
     const n=`imr_${u}_${item.id}`;
@@ -1526,6 +1577,7 @@ function renderIMRForm(){
     h+=`<tr><td class="itm" style="text-align:center">${item.id}</td>
       <td style="padding-left:8px">${escH(item.label)}</td>
       ${mk('B','BOM')}${mk('R','REG')}${mk('M','RUIM')}${mk('N','N/A')}
+      <td id="imr_av_${u}_${item.id}" style="font-size:8.5px;padding:2px 6px;text-align:left;color:${avisoJust(v).c};background:${avisoJust(v).bg};font-style:${avisoJust(v).st};">${avisoJust(v).t}</td>
     </tr>`;
   });
 
@@ -1536,6 +1588,7 @@ function renderIMRForm(){
     <td class="imr-opt" style="color:#e65100" id="imr_treg_${u}">${calc.reg}</td>
     <td class="imr-opt" style="color:#c62828" id="imr_truim_${u}">${calc.ruim}</td>
     <td class="imr-opt" style="color:#888" id="imr_tna_${u}">${IMR_ITEMS.length-calc.ev}</td>
+    <td></td>
   </tr>`;
   h+=`</tbody></table>`;
 
@@ -1667,8 +1720,26 @@ function renderIMRForm(){
     </tr>
   </table>`;
 
+  // ── Ocorrências observadas / justificativas da avaliação ──
+  h+=`<div class="sec-title" style="background:#1f3864;margin-top:10px;"><span>OCORRÊNCIAS OBSERVADAS EM RELAÇÃO À CONTRATADA — JUSTIFICATIVAS DA AVALIAÇÃO:</span></div>
+  <div style="border:1px solid #c9d2e0;border-top:none;background:#f7f9fc;color:#1f3864;font-size:9px;line-height:1.45;text-align:center;padding:6px 10px;">
+    Este relatório resumo é obrigatório nos casos em que a fiscalização apontar falhas na execução do contrato atribuindo notas<br>
+    inferiores a “BOM” nos itens avaliados. Deve ser usado para relatar todas as falhas ocorridas durante a execução do objeto.
+  </div>`;
+  if(_imrPrintMode){
+    h+=`<div style="border:1px solid #c9d2e0;border-top:none;background:#dce6f4;min-height:150px;font-size:10px;line-height:1.5;padding:8px 10px;white-space:pre-wrap;">${escH(d.observacoes||'')}</div>`;
+  }else{
+    h+=`<textarea id="imr_obs_${u}" ${lk} placeholder="Descreva aqui as ocorrências e as justificativas das notas REGULAR e RUIM…"
+      style="display:block;width:100%;box-sizing:border-box;border:1px solid #c9d2e0;border-top:none;background:#dce6f4;min-height:170px;font:inherit;font-size:10px;line-height:1.5;padding:8px 10px;resize:vertical;"
+      onchange="setIMRField('${period}',${u},'observacoes',this.value)">${escH(d.observacoes||'')}</textarea>`;
+  }
+
+  // Caixa de pendências (preenchida por atualizarBotoesIMR)
+  if(!_imrPrintMode) h+=`<div id="imrPendBox" style="display:none;margin-top:10px;border:1px solid #ffcdd2;background:#fff5f5;color:#c62828;font-size:10px;line-height:1.5;padding:8px 10px;border-radius:4px;"></div>`;
+
   h+=assinaturaBlocoHTML(period,u);
   document.getElementById('imrContent').innerHTML=h;
+  atualizarBotoesIMR();
 }
 
 // ─── HELPERS MO PARA RELATÓRIO ────────────────────────────────────
@@ -1863,6 +1934,8 @@ function assinaturaBlocoHTML(period,u){
 function setAssMsg(kind,txt){ var el=document.getElementById('assMsg'); if(!el)return; el.style.color=(kind==='err'?'#b71c1c':(kind==='ok'?'#1b5e20':'#555')); el.textContent=txt; }
 function abrirAssinatura(){
   const period=activeIMRPeriod||MESES[0];
+  const pend=imrPendencias(period,IMR_UNICO);
+  if(pend.length){ alert('Não é possível assinar e enviar o período '+period+'.\n\nFalta:\n\u2022 '+pend.join('\n\u2022 ')); return; }
   const idx=MESES.indexOf(period);
   const prox=(idx>=0&&idx+1<MESES.length)?MESES[idx+1]:null;
   const aviso='Enviar o período '+period+'?\n\n'
@@ -1990,8 +2063,9 @@ function buildPrintDoc(){
   // A. Materiais
   units.forEach(u=>{ html+=matSheetHTML(u); });
   // B. IMR — folha unica do contrato
-  activeIMRUnit=IMR_UNICO; renderIMRForm();
+  activeIMRUnit=IMR_UNICO; _imrPrintMode=true; renderIMRForm();
   html+=`<section class="print-sheet sheet-port">${printHeaderHTML(IMR_UNICO)}${document.getElementById('imrContent').innerHTML}</section>`;
+  _imrPrintMode=false; renderIMRForm();
   // C. Área — folha unica do contrato.
   // No PDF, mostra só as linhas com valor na coluna M² (contratado).
   const per=activeAreaPeriod||MESES[0];
@@ -2024,6 +2098,8 @@ function fitAllSheets(){
 
 let _pendingMatSalvo=false;
 function salvarPDF(){
+  const pend=imrPendencias(activeIMRPeriod,IMR_UNICO);
+  if(pend.length){ alert('Não é possível salvar o PDF do período '+activeIMRPeriod+'.\n\nFalta:\n\u2022 '+pend.join('\n\u2022 ')); return; }
   coleta();
   const pa=document.getElementById('printArea');
   pa.innerHTML=buildPrintDoc();   // 4 folhas de Materiais + 1 IMR + 1 Área
@@ -2423,6 +2499,7 @@ function renderArea(){
 }
 
 let _areaPrintMode=false; // no PDF, filtra as linhas da Área p/ só as com M² preenchido
+let _imrPrintMode=false;  // no PDF, o campo de ocorrências vira texto (não textarea)
 function renderAreaForm(period,u){
   activeAreaPeriod=period;
   activeAreaUnit=u;
