@@ -1294,22 +1294,36 @@ function crecheCarry(period,u,key){
   }
   return 0;
 }
-// Total dos reembolsos de um mês = Aprov.Enc×ValorEnc + Aprov.Serv×ValorServ
-// (aprovados são do próprio mês; valores unitários são herdados/propagados).
+// Nº de serventes previstos: igual ao do IMR anterior até ser alterado.
+// (mesma regra de propagação dos campos de creche)
+function numPrevistoCarry(period,u){
+  const idx=MESES.indexOf(period);
+  if(idx<0) return 0;
+  for(let i=idx;i>=0;i--){
+    const v=+(db.imr?.[MESES[i]]?.[u]?.numPrevisto||0);
+    if(v) return v;
+  }
+  return 0;
+}
+// Retido do mês = Valor estimado unitário × nº de serventes previstos.
+// (deixou de ser digitado; o campo 'retido' antigo não é mais lido)
+function crecheRetidoMes(period,u){
+  return fl2(crecheCarry(period,u,'valUnit')*numPrevistoCarry(period,u));
+}
+// Total dos reembolsos de um mês = Reembolsos Aprovados × Reembolso por dependente
+// (aprovados são do próprio mês; os valores unitários são herdados/propagados).
 function crecheTotalMes(period,u){
   const cr=db.imr?.[period]?.[u]?.creche;
-  const aprovEnc=+(cr?.aprovEnc||0);
-  const aprovServ=+(cr?.aprovServ||0);
-  // valor único por dependente (valServ só como fallback de dados antigos)
+  const aprov=+(cr?.aprovEnc||0)||+(cr?.aprovServ||0);   // aprovServ: dados antigos
   const valDep=crecheCarry(period,u,'valEnc')||crecheCarry(period,u,'valServ');
-  return fl2((aprovEnc+aprovServ)*valDep);
+  return fl2(aprov*valDep);
 }
 // Saldo acumulado (planilha N50): Σ (Retido − Total) de MESES[0] até o período.
 function crecheSaldoAcum(period,u){
   const idx=MESES.indexOf(period);
   if(idx<0) return 0;
   let saldo=0;
-  for(let i=0;i<=idx;i++) saldo+=crecheCarry(MESES[i],u,'retido')-crecheTotalMes(MESES[i],u);
+  for(let i=0;i<=idx;i++) saldo+=crecheRetidoMes(MESES[i],u)-crecheTotalMes(MESES[i],u);
   return fl2(saldo);
 }
 
@@ -1427,8 +1441,10 @@ function updateIMRResults(period,unit){
   const moVal=fl2(areaVal-totalPrevistoMesTodos());
   const dias=Math.min(30,Math.max(0,+(d.diasTrabalhados)||0));
   const moEfetivo=dias>0?fl2(moVal*dias/30):moVal;
-  const totalReemb=crecheTotalMes(period,unit);      // (Enc + Serv) × valor por dependente
+  const totalReemb=crecheTotalMes(period,unit);      // Aprovados × valor por dependente
   const saldoCreche=crecheSaldoAcum(period,unit);    // acumulado (planilha N50)
+  const retidoCreche=crecheRetidoMes(period,unit);   // valUnit × serventes previstos
+  const numPrevCreche=numPrevistoCarry(period,unit);
   const totalMensalVal=fl2(moEfetivo+matVal+totalReemb);
   const descontoQ=calc.grade!=='-'?fl2(moEfetivo*(1-calc.pct)):0;
   const liberado=fl2(totalMensalVal-descontoQ);
@@ -1446,6 +1462,9 @@ function updateIMRResults(period,unit){
   const pctFin=document.getElementById(`imr_pct_fin_${unit}`);
   if(pctFin) pctFin.textContent=calc.grade!=='-'?(calc.pct*100).toFixed(0)+'%':'–';
   upd(`imr_lib_${unit}`,liberado);
+  upd(`imr_creche_retido_${unit}`,retidoCreche);
+  const hEl=document.getElementById(`imr_creche_retido_hint_${unit}`);
+  if(hEl) hEl.textContent=`(Valor estimado unitário × ${numPrevCreche||0} servente(s) previsto(s))`;
   upd(`imr_creche_total_${unit}`,totalReemb);
   const sEl2=document.getElementById(`imr_creche_saldo_${unit}`);
   if(sEl2){sEl2.textContent=BRL(saldoCreche);sEl2.closest('tr').className=`imr-calc-row${saldoCreche<0?' imr-neg':''}`;}
@@ -1468,11 +1487,12 @@ function renderIMRForm(){
   const moVal=fl2(areaVal-totalPrevistoMesTodos());
   const dias=Math.min(30,Math.max(0,+(d.diasTrabalhados)||0));
   const moEfetivo=dias>0?fl2(moVal*dias/30):moVal;
-  const retido=crecheCarry(period,u,'retido');       // herdado do mês anterior
-  const aprovEnc=+(d.creche?.aprovEnc||0);            // aprovados do próprio mês
-  const aprovServ=+(d.creche?.aprovServ||0);
+  const numPrev=numPrevistoCarry(period,u);           // igual ao do IMR anterior
+  const valUnit=crecheCarry(period,u,'valUnit');      // herdado do mês anterior
+  const retido=crecheRetidoMes(period,u);             // valUnit × serventes previstos
+  const aprov=+(d.creche?.aprovEnc||0)||+(d.creche?.aprovServ||0); // do próprio mês
   const valDep=crecheCarry(period,u,'valEnc')||crecheCarry(period,u,'valServ'); // herdado do mês anterior
-  const totalReemb=crecheTotalMes(period,u);          // (Enc + Serv) × valor por dependente
+  const totalReemb=crecheTotalMes(period,u);          // Aprovados × valor por dependente
   const saldoCreche=crecheSaldoAcum(period,u);        // acumulado (planilha N50)
   const totalMensalVal=fl2(moEfetivo+matVal+totalReemb);
   const descontoQ=calc.grade!=='-'?fl2(moEfetivo*(1-calc.pct)):0;
@@ -1555,7 +1575,8 @@ function renderIMRForm(){
   h+=`<div class="sec-title" style="background:#2e7d32;margin-top:8px;"><span>SERVENTES</span></div>`;
   h+=`<div class="imr-emp-grid">
     <div class="imr-emp-row"><span>Número de serventes <b>previstos</b> para esta unidade:</span>
-      <input class="mi" type="number" value="${d.numPrevisto||''}" placeholder="0" ${lk} style="width:70px;text-align:center;"
+      <input class="mi" type="number" value="${numPrev||''}" placeholder="0" ${lk} style="width:70px;text-align:center;"
+        title="Igual ao do IMR anterior até ser alterado; a alteração vale deste mês em diante"
         onchange="setIMRField('${period}',${u},'numPrevisto',+this.value||0)">
     </div>
     <div class="imr-emp-row"><span>Número de serventes <b>presentes</b> no mês avaliado:</span>
@@ -1570,20 +1591,19 @@ function renderIMRForm(){
   // ── Reembolso Creche ──
   h+=`<div class="imr-creche-hdr">🏠 REEMBOLSO CRECHE</div>`;
   h+=`<table class="imr-val-tbl" style="border-top:none;">
-    <tr><td>Valor Reembolso Creche Retido (R$)</td>
-      <td><input class="mi r" type="number" step="0.01" value="${retido||''}" placeholder="0" ${lk}
-        style="width:130px;text-align:right;"
-        onchange="setIMRField('${period}',${u},'creche.retido',+this.value||0)"></td>
+    <tr class="imr-calc-row">
+      <td>Valor Reembolso Creche Retido (R$) <small style="font-weight:normal" id="imr_creche_retido_hint_${u}">(Valor estimado unitário × ${numPrev||0} servente(s) previsto(s))</small></td>
+      <td id="imr_creche_retido_${u}">${BRL(retido)}</td>
     </tr>
-    <tr><td>Reembolsos Aprovados Encarregado</td>
-      <td><input class="mi r" type="number" value="${aprovEnc||''}" placeholder="0"
+    <tr><td>Valor estimado unitário (R$)</td>
+      <td><input class="mi r" type="number" step="0.01" value="${valUnit||''}" placeholder="0" ${lk}
+        style="width:130px;text-align:right;"
+        onchange="setIMRField('${period}',${u},'creche.valUnit',+this.value||0)"></td>
+    </tr>
+    <tr><td>Reembolsos Aprovados</td>
+      <td><input class="mi r" type="number" value="${aprov||''}" placeholder="0"
         style="width:130px;text-align:center;"
         onchange="setIMRField('${period}',${u},'creche.aprovEnc',+this.value||0)"></td>
-    </tr>
-    <tr><td>Reembolsos Aprovados Servente</td>
-      <td><input class="mi r" type="number" value="${aprovServ||''}" placeholder="0"
-        style="width:130px;text-align:center;"
-        onchange="setIMRField('${period}',${u},'creche.aprovServ',+this.value||0)"></td>
     </tr>
     <tr><td>Reembolso por dependente (R$)</td>
       <td><input class="mi r" type="number" step="0.01" value="${valDep||''}" placeholder="0" ${lk}
@@ -1591,7 +1611,7 @@ function renderIMRForm(){
         onchange="setIMRField('${period}',${u},'creche.valEnc',+this.value||0)"></td>
     </tr>
     <tr class="imr-calc-row">
-      <td>Valor total dos Reembolsos (R$) <small style="font-weight:normal">(Encarregados + Serventes) × Reembolso por dependente</small></td>
+      <td>Valor total dos Reembolsos (R$) <small style="font-weight:normal">(Aprovados × Reembolso por dependente)</small></td>
       <td id="imr_creche_total_${u}">${BRL(totalReemb)}</td>
     </tr>
     <tr class="imr-calc-row${saldoCreche<0?' imr-neg':''}">
