@@ -3138,6 +3138,65 @@ function docsTotalPago(docs) {
   return t;
 }
 
+// Colunas da tela de Documentos repetidas no painel do contrato. Ficam de fora
+// empresa/contrato/responsável e o status do contrato, iguais em todas as
+// linhas e já mostrados no card "Contrato".
+var DOC_COLS_CONTRATO = ['ano','mes','unidade','situacao','imrRecebido','nfAutorizada',
+  'nfRecebida','notaFiscal','emissao','valorNf','atesto','documentacao','contaVinculada',
+  'folhaInfo','envioPr3','ordemBancaria','semPrestacao','observacao'];
+
+// Célula só-leitura. Lê por docValor, a MESMA porta da tela de Documentos, para
+// as colunas calculadas (situacao) nunca discordarem entre as duas telas.
+function contratoDocCell(col, rec) {
+  var v = docValor(col, rec);
+  if (v === undefined || v === null || v === '') return '<span style="color:var(--muted)">—</span>';
+  if (col.simbolo) return '<span style="color:' + col.cor + ';font-weight:700">' + esc(v) + '</span>';
+  if (col.type === 'money') return typeof v === 'number' ? esc(fmtBR(v)) : esc(v);
+  if (col.type === 'date')  return esc(docFmtDate(v));
+  if (col.badge) return '<span class="doc-badge ' + docBadgeClass(col.k, v) + '">' + esc(v) + '</span>';
+  if (SEI_COLUNAS[col.k]) {
+    var nums = docSeiNumeros(v);
+    if (nums.length) return nums.map(function(n){ return seiProcLink(n); }).join(' ');
+  }
+  return esc(v);
+}
+
+// Tabela com os registros da tela de Documentos de um contrato, em ordem
+// cronológica (ano, depois mês por extenso).
+function contratoDocsHtml(docs) {
+  if (!docs || !docs.length) {
+    return '<div style="font-size:13px;color:var(--muted)">Nenhum registro de documentos para este contrato.</div>';
+  }
+  var cols = DOC_COLS_CONTRATO.map(function(k){ return DOC_FIELD_MAP[k]; }).filter(Boolean);
+  var linhas = docs.slice().sort(function(a, b) {
+    var aa = String(a.ano || ''), ba = String(b.ano || '');
+    if (aa !== ba) return aa < ba ? -1 : 1;
+    var am = MESES_ORDEM.indexOf(String(a.mes || '').toUpperCase());
+    var bm = MESES_ORDEM.indexOf(String(b.mes || '').toUpperCase());
+    if (am !== bm) return am - bm;
+    // desempate pela unidade, senão a ordem varia a cada carregamento
+    var au = String(a.unidade || ''), bu = String(b.unidade || '');
+    return au < bu ? -1 : au > bu ? 1 : 0;
+  });
+  var h = '<div style="overflow-x:auto"><table style="width:100%;font-size:12px;border-collapse:collapse;white-space:nowrap">'
+    + '<thead><tr style="color:var(--muted);font-size:11px;text-align:left">'
+    + cols.map(function(c){
+        return '<th style="padding:6px 8px' + (c.type === 'money' ? ';text-align:right' : '') + '">' + esc(c.label) + '</th>';
+      }).join('')
+    + '</tr></thead><tbody>';
+  linhas.forEach(function(r) {
+    h += '<tr style="border-top:1px solid var(--border)">'
+      + cols.map(function(c){
+          var st = 'padding:7px 8px';
+          if (c.mono || c.type === 'money') st += ";font-family:'DM Mono',monospace";
+          if (c.type === 'money') st += ';text-align:right';
+          return '<td style="' + st + '">' + contratoDocCell(c, r) + '</td>';
+        }).join('')
+      + '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
 // Extrai o ano completo (4 dígitos) do número do contrato (ex: "61/22" → "2022", "01/2022" → "2022")
 function anoDoContrato(contrato) {
   var m = (contrato || '').match(/\/(\d{2,4})$/);
@@ -3986,7 +4045,8 @@ function openContratoModal(num) {
     + card('Contrato', contratoHtml)
     + card('Empresa — Contatos', empresaHtml)
     + card('Fiscais (' + fiscais.length + ')', fiscaisHtml)
-    + card('DOCUMENTOS — PAGO VS CONTRATADO', docsHtml);
+    + card('DOCUMENTOS — PAGO VS CONTRATADO', docsHtml)
+    + card('DOCUMENTOS — REGISTROS DO CONTRATO (' + docs.length + ')', contratoDocsHtml(docs));
 
   var area = document.getElementById('db-charts-area');
   var det = document.getElementById('db-contrato-detail');
