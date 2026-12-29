@@ -289,6 +289,7 @@ const APR_CONTRATADO=941399.04;         // Com Necessidade de Aprovação pelo O
 const APR_SINAPI=0.1415, APR_BDI=0.2568;
 const VLR_CONTRATADO_MENSAL=310600.96; // Valor Contratado Mensal (LOTE 4)
 const CRECHE_DEP_PADRAO='526.64';       // reembolso por dependente (Anexo I da IN SEGES/MGI 147/2026)
+const CRECHE_UNIT_PADRAO='0';           // valor unitário do 1º período (os seguintes herdam)
 const DIAS_TRAB_PADRAO='27';
 
 const LINHAS_OS=19;      // Indicador 2 — ordens de execução de serviço
@@ -516,7 +517,7 @@ function blankPre(){
     cargos:blankCargos(),
     diasTrab:DIAS_TRAB_PADRAO,
     matGasto:'', preGasto:'',
-    crecheUnit:'0', crecheAprov:'0', crecheDep:CRECHE_DEP_PADRAO,
+    crecheUnit:'', crecheAprov:'0', crecheDep:CRECHE_DEP_PADRAO,
     obs:'', carimbo:'', dataFisc:''
   };
 }
@@ -718,6 +719,35 @@ function custoSinapiBdi(gasto, desc, bdi){
   const base=gasto-(gasto*desc);
   return round2(base+(bdi*base));
 }
+/* Valor unitário do reembolso-creche: vale o do período anterior enquanto não for
+   alterado — só o período em que o valor muda guarda um valor próprio.          */
+function crecheUnitDe(i){
+  for(let k=i;k>=0;k--){
+    const v=state.months[k].pre.crecheUnit;
+    if(v!==''&&v!==null&&v!==undefined) return v;
+  }
+  return CRECHE_UNIT_PADRAO;
+}
+function crecheUnitProprio(i){
+  const v=state.months[i].pre.crecheUnit;
+  return !(v===''||v===null||v===undefined);
+}
+/* Retido e total de um período, para o saldo acumulado */
+function crecheDoMes(i){
+  const m=state.months[i].pre;
+  const unit=parseMoney(crecheUnitDe(i));
+  const qtd=m.cargos.reduce((a,c)=>{ const n=parseNum(c.qtd); return a+(n===''?0:n); },0);
+  const retido=(unit==='')?0:qtd*unit;
+  const ap=parseNum(m.crecheAprov), dep=parseMoney(m.crecheDep);
+  const total=(ap===''||dep==='')?0:ap*dep;
+  return {retido,total};
+}
+/* Saldo acumulado até o período i (soma de retido − total desde o primeiro) */
+function crecheSaldoAte(i){
+  let acc=0;
+  for(let k=0;k<=i;k++){ const c=crecheDoMes(k); acc+=c.retido-c.total; }
+  return acc;
+}
 function cargoCalc(c){
   const qtd=parseNum(c.qtd), vu=parseMoney(c.vlrUnit), sem=parseNum(c.semCob);
   const hrs=(qtd==='')?'':qtd*HORAS_POR_POSTO;
@@ -740,14 +770,15 @@ function calcPre(){
   const preTot=custoSinapiBdi(preG,PRE_SINAPI,PRE_BDI);
   const gasto=maoObra+(matTot===''?0:matTot)+(preTot===''?0:preTot);
   // creche
-  const cUnit=parseMoney(pre.crecheUnit), cDep=parseMoney(pre.crecheDep), cAp=parseNum(pre.crecheAprov);
+  const cUnit=parseMoney(crecheUnitDe(mesAtual())), cDep=parseMoney(pre.crecheDep), cAp=parseNum(pre.crecheAprov);
   const retido=(cUnit==='')?0:somaQtd*cUnit;
   const totalReemb=(cAp===''||cDep==='')?0:cAp*cDep;
-  const saldo=retido-totalReemb;
+  const saldoAnt=(mesAtual()>0)?crecheSaldoAte(mesAtual()-1):0;
+  const saldo=retido-totalReemb+saldoAnt;
   const media=mediaPre(), fator=fatorGlosa(media);
   const aprovado=gasto*fator+totalReemb;
   return {cs,somaQtd,somaHrs,somaDesc,somaTotal,maoObra,matG,preG,matTot,preTot,gasto,
-          retido,totalReemb,saldo,media,fator,aprovado,diasN};
+          retido,totalReemb,saldoAnt,saldo,cUnit,media,fator,aprovado,diasN};
 }
 function calcApr(){
   const apr=MO().apr;
@@ -950,8 +981,10 @@ function preHTML(){
 
   /* ── CRECHE ── */
   h+='<div class="creche-wrap"><div class="creche-hdr">REEMBOLSO CRECHE</div><table class="creche-table"><tbody>';
-  h+='<tr><td class="lbl">Valor Unitário <small>(estimado retido por colaborador/mês)</small></td>'+
-     '<td class="val"><input '+lk+' value="'+esc(pre.crecheUnit)+'" oninput="setPre(\'crecheUnit\',this.value)"></td></tr>';
+  const unitHerdado=!crecheUnitProprio(mesAtual());
+  h+='<tr><td class="lbl">Valor Unitário <small>(estimado retido por colaborador/mês'+
+     (unitHerdado?' — herdado do período anterior; digite aqui para alterar a partir deste período':'')+')</small></td>'+
+     '<td class="val"><input '+lk+' value="'+esc(crecheUnitDe(mesAtual()))+'" oninput="setPre(\'crecheUnit\',this.value)"></td></tr>';
   h+='<tr><td class="lbl">Valor Reembolso Creche Retido <small>(unitário × '+fmtNum(c.somaQtd,0)+' colaboradores)</small></td>'+
      '<td class="res">'+fmtMoney(c.retido)+'</td></tr>';
   h+='<tr><td class="lbl">Reembolsos aprovados</td>'+
@@ -959,7 +992,8 @@ function preHTML(){
   h+='<tr><td class="lbl">Valor Reembolso <small>(por dependente)</small></td>'+
      '<td class="val"><input '+lk+' value="'+esc(pre.crecheDep)+'" oninput="setPre(\'crecheDep\',this.value)"></td></tr>';
   h+='<tr><td class="lbl">Valor total dos Reembolsos</td><td class="res">'+fmtMoney(c.totalReemb)+'</td></tr>';
-  h+='<tr><td class="lbl">Saldo de Reembolso</td><td class="'+(c.saldo<0?'val alert':'res')+'">'+fmtMoney(c.saldo)+'</td></tr>';
+  h+='<tr><td class="lbl">Saldo de Reembolso do período anterior</td><td class="'+(c.saldoAnt<0?'val alert':'res')+'">'+fmtMoney(c.saldoAnt)+'</td></tr>';
+  h+='<tr><td class="lbl">Saldo de Reembolso <small>(retido − total + saldo anterior)</small></td><td class="'+(c.saldo<0?'val alert':'res')+'">'+fmtMoney(c.saldo)+'</td></tr>';
   h+='</tbody></table>';
   h+='<div class="creche-warn" style="'+(c.saldo<0?'display:block':'')+'">⚠ ATENÇÃO: Saldo negativo — se houver mais de uma unidade neste contrato favor somar o saldo de todas as unidades; se permanecer negativo será necessário ADITIVAR O CONTRATO PARA SUPORTAR A DESPESA!</div>';
   h+='</div>';
@@ -1234,7 +1268,7 @@ function toggleLock(){
 }
 
 /* ═══════════════════ PERSISTÊNCIA ═══════════════════ */
-function collectData(){ return {v:1, periodoAtual:state.periodoAtual, months:state.months}; }
+function collectData(){ return {v:2, periodoAtual:state.periodoAtual, months:state.months}; }
 function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData())); }catch(e){} }
 function applyData(p){
   if(!p) return;
@@ -1258,7 +1292,11 @@ function applyData(p){
       if(Array.isArray(a.cargos)&&a.cargos.length)
         b.cargos=a.cargos.map(c=>({catser:c.catser||'',cargo:c.cargo||'',qtd:c.qtd||'',vlrUnit:c.vlrUnit||'',semCob:c.semCob||''}));
       ['ocorNaoReg','preench','osNaoAtend','solNaoAtend','diasTrab','matGasto','preGasto',
-       'crecheUnit','crecheAprov','crecheDep','obs','carimbo','dataFisc'].forEach(f=>{ if(a[f]!==undefined&&a[f]!==null) b[f]=a[f]; });
+       'crecheAprov','crecheDep','obs','carimbo','dataFisc'].forEach(f=>{ if(a[f]!==undefined&&a[f]!==null) b[f]=a[f]; });
+      /* v1 gravava crecheUnit='0' em todos os períodos, o que impediria a herança do
+         valor unitário. A partir da v2 só o período que muda o valor guarda um valor
+         próprio — cópias v1 são descartadas e regravadas no primeiro salvamento.    */
+      if(Number(p.v)>=2 && a.crecheUnit!==undefined && a.crecheUnit!==null) b.crecheUnit=a.crecheUnit;
     }
     if(s.apr){
       const a=s.apr, b=d.apr;
