@@ -1560,7 +1560,7 @@ html .bar-plot .bar-track{background:transparent}
     <div class="mb" id="contavinc-body"></div>
     <div class="mo-actions">
       <button class="btn-cancel-e" onclick="fecharContaVincModal()">Fechar</button>
-      <button class="btn-save" onclick="verDocumentosContaVinc()">Ver Documentos</button>
+      <button class="btn-save" id="btn-ver-doc-cv" onclick="verDocumentosContaVinc()">Ver Documentos</button>
     </div>
   </div>
 </div>
@@ -1586,7 +1586,7 @@ html .bar-plot .bar-track{background:transparent}
     <div class="mb" id="autnota-body"></div>
     <div class="mo-actions">
       <button class="btn-cancel-e" onclick="fecharAutNotaModal()">Fechar</button>
-      <button class="btn-save" onclick="verDocumentosAutNota()">Ver Documentos</button>
+      <button class="btn-save" id="btn-ver-doc-aut" onclick="verDocumentosAutNota()">Ver Documentos</button>
     </div>
   </div>
 </div>
@@ -2046,6 +2046,17 @@ function userExtraViews(login) {
   return USER_EXTRA_VIEW[String(login || '').toLowerCase()] || [];
 }
 
+// Telas RESTRITAS a uma lista fixa de usuários (login em minúsculas): só esses
+// logins enxergam a tela, independentemente do nível (inclusive Área 51).
+var VIEW_ALLOW_USERS = {
+  documentos: ['bruna', 'daltromacedo', 'esdrasneemias', 'ismaeloliveira', 'mayaracruz']
+};
+function viewRestrictedBlocked(view) {
+  var allow = VIEW_ALLOW_USERS[view];
+  if (!allow) return false;
+  return allow.indexOf(String(currentUserLogin || '').toLowerCase()) === -1;
+}
+
 // Usuários "somente leitura": mesmo com nível que permitiria editar, não editam
 // nada — apenas visualizam. Sobrepõe o nível e o USER_EXTRA_EDIT.
 var USER_VIEW_ONLY = ['danieledelgado', 'flaviofernandes', 'renatariffan', 'johnnykovalcik'];
@@ -2069,6 +2080,8 @@ var VIEW_MIN_LEVEL = { usuarios: 4, imr: 3 };  // Usuários: só n4+ (n1, n2 e n
 function levelNum(role) { role = normalizeRole(role); return role === 'area51' ? 99 : parseInt(role.slice(1), 10) || 0; }
 function canViewView(view, role) {
   role = normalizeRole(role || currentRole);
+  // Telas restritas a logins específicos: bloqueiam até Área 51
+  if (viewRestrictedBlocked(view)) return false;
   if (role === 'area51') return true;               // vê tudo
   // Override por usuário: só ao avaliar o próprio usuário logado
   if (role === normalizeRole(currentRole) && userExtraViews(currentUserLogin).indexOf(view) !== -1) return true;
@@ -2308,6 +2321,12 @@ function applyPermissionsUI() {
     var el = document.getElementById(id);
     if (el) el.style.display = canViewView(navMap[id]) ? '' : 'none';
   });
+  // Botões "Ver Documentos" dos alertas de login: só para quem vê a tela
+  ['btn-ver-doc-cv', 'btn-ver-doc-aut'].forEach(function(id) {
+    var b = document.getElementById(id);
+    if (b) b.style.display = canViewView('documentos') ? '' : 'none';
+  });
+
   // Grupo "Conta Vinculada" (pai) aparece se alguma sub-tela for visível
   var grupo = document.getElementById('nav-conta-grupo');
   if (grupo) grupo.style.display = (canViewView('contas') || canViewView('retencao')) ? '' : 'none';
