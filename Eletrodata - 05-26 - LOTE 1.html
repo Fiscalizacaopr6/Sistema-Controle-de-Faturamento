@@ -823,7 +823,8 @@ function preHTML(){
      '<b>trimestral</b> a cada 3, o <b>semestral</b> a cada 6 e o <b>anual</b> em Janeiro/2027. '+
      'O <b>Indicador 1</b> do IMR é calculado a partir da coluna “Situação” de todos os relatórios do período. '+
      'Graus, pontuações, descontos e valores são calculados.'+
-     (state.locked?' <b>Com o formulário travado</b> seguem editáveis apenas os campos de preenchimento do mês.':'')+'</div>';
+     (state.locked?' <b>Com o formulário travado</b> seguem editáveis os campos de preenchimento do mês, '+
+       'inclusive as tabelas dos Indicadores 2 e 3.':'')+'</div>';
 
   /* ── RELATÓRIOS (vêm antes do IMR) ── */
   h+=relatoriosHTML();
@@ -854,12 +855,12 @@ function preHTML(){
   pre.os.forEach((r,i)=>{
     const rr=i2.rows[i];
     h+='<tr>'+
-      '<td><input '+lk+' value="'+esc(r.n)+'" oninput="setOS(\'pre\','+i+',\'n\',this.value)"></td>'+
-      '<td><input type="date" '+lk+' value="'+esc(r.dp)+'" oninput="setOS(\'pre\','+i+',\'dp\',this.value)"></td>'+
-      '<td><input type="time" '+lk+' value="'+esc(r.hp)+'" oninput="setOS(\'pre\','+i+',\'hp\',this.value)"></td>'+
-      '<td><input type="date" '+lk+' value="'+esc(r.dc)+'" oninput="setOS(\'pre\','+i+',\'dc\',this.value)"></td>'+
-      '<td><input type="time" '+lk+' value="'+esc(r.hc)+'" oninput="setOS(\'pre\','+i+',\'hc\',this.value)"></td>'+
-      '<td><select '+lk+' onchange="setOS(\'pre\','+i+',\'pr\',this.value)">'+selOpts(['URGENTE','ALTA','MÉDIA','BAIXA'],r.pr)+'</select></td>'+
+      '<td><input value="'+esc(r.n)+'" oninput="setOS(\'pre\','+i+',\'n\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(r.dp)+'" oninput="setOS(\'pre\','+i+',\'dp\',this.value)"></td>'+
+      '<td><input type="time" value="'+esc(r.hp)+'" oninput="setOS(\'pre\','+i+',\'hp\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(r.dc)+'" oninput="setOS(\'pre\','+i+',\'dc\',this.value)"></td>'+
+      '<td><input type="time" value="'+esc(r.hc)+'" oninput="setOS(\'pre\','+i+',\'hc\',this.value)"></td>'+
+      '<td><select onchange="setOS(\'pre\','+i+',\'pr\',this.value)">'+selOpts(['URGENTE','ALTA','MÉDIA','BAIXA'],r.pr)+'</select></td>'+
       '<td class="calc'+(rr.g&&rr.g!=='GRAU 1'&&rr.g!==''?' bad':'')+'">'+esc(rr.g||'—')+'</td>'+
       '<td class="calc">'+(rr.p===''?'—':fmtNum(rr.p,0))+'</td></tr>';
   });
@@ -869,7 +870,7 @@ function preHTML(){
   /* ── INDICADOR 3 ── */
   h+=secT('INDICADOR N° 3 — SOLICITAÇÕES FORMAIS À CONTRATADA NÃO RESPONDIDAS NO PRAZO', i3.pts);
   h+=meta([['Instrumentos de medição',T_INSTR_SOL],['Finalidade',T_FIM_SOL]]);
-  h+=solTable('pre',pre.sol,i3,lk);
+  h+=solTable('pre',pre.sol,i3);
 
   /* ── INDICADOR 4 ── */
   h+=secT('INDICADOR N° 4 — AUSÊNCIA DE REGISTRO DA NECESSIDADE DE MANUTENÇÃO CORRETIVA', i4.pts);
@@ -975,7 +976,8 @@ function aprHTML(){
      'Os <b>Indicadores 1 e 4 não se aplicam</b> nesta natureza e ficam fora da média. '+
      'No Indicador 2, o atraso é contado sobre a <b>data prevista de término do Cronograma Físico-Financeiro</b> aprovado pela Fiscalização. '+
      'O <b>Mensal Gasto</b> é a soma da coluna “VALOR DO SERVIÇO / PARCELA” da tabela de ordens de serviço.'+
-     (state.locked?' <b>Com o formulário travado</b> seguem editáveis apenas os campos de preenchimento do mês.':'')+'</div>';
+     (state.locked?' <b>Com o formulário travado</b> seguem editáveis os campos de preenchimento do mês, '+
+       'inclusive as tabelas dos Indicadores 2 e 3.':'')+'</div>';
 
   /* ── INDICADOR 1 ── */
   h+=secT('INDICADOR N° 1');
@@ -992,10 +994,10 @@ function aprHTML(){
   apr.os.forEach((r,i)=>{
     const rr=i2.rows[i];
     h+='<tr>'+
-      '<td><input '+lk+' value="'+esc(r.n)+'" oninput="setOS(\'apr\','+i+',\'n\',this.value)"></td>'+
-      '<td><input type="date" '+lk+' value="'+esc(r.di)+'" oninput="setOS(\'apr\','+i+',\'di\',this.value)"></td>'+
-      '<td><input type="date" '+lk+' value="'+esc(r.dp)+'" oninput="setOS(\'apr\','+i+',\'dp\',this.value)"></td>'+
-      '<td><input type="date" '+lk+' value="'+esc(r.dc)+'" oninput="setOS(\'apr\','+i+',\'dc\',this.value)"></td>'+
+      '<td><input value="'+esc(r.n)+'" oninput="setOS(\'apr\','+i+',\'n\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(r.di)+'" oninput="setOS(\'apr\','+i+',\'di\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(r.dp)+'" oninput="setOS(\'apr\','+i+',\'dp\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(r.dc)+'" oninput="setOS(\'apr\','+i+',\'dc\',this.value)"></td>'+
       '<td class="calc'+(rr.atraso>0?' bad':'')+'">'+(rr.atraso===''?'—':fmtNum(rr.atraso,0))+'</td>'+
       '<td class="calc'+(rr.av&&rr.av!=='NO PRAZO'?' bad':'')+'">'+esc(rr.av||'—')+'</td>'+
       '<td class="calc">'+(rr.p===''?'—':fmtNum(rr.p,0))+'</td></tr>';
@@ -1006,7 +1008,7 @@ function aprHTML(){
   /* ── INDICADOR 3 ── */
   h+=secT('INDICADOR N° 3 — SOLICITAÇÕES FORMAIS À CONTRATADA NÃO RESPONDIDAS NO PRAZO', i3.pts);
   h+=meta([['Instrumentos de medição',T_INSTR_SOL],['Finalidade',T_FIM_SOL]]);
-  h+=solTable('apr',apr.sol,i3,lk);
+  h+=solTable('apr',apr.sol,i3);
 
   /* ── INDICADOR 4 ── */
   h+=secT('INDICADOR N° 4');
@@ -1131,16 +1133,16 @@ function relatoriosHTML(){
 }
 
 /* ── blocos reaproveitados pelas duas abas ── */
-function solTable(aba,rows,ind,lk){
+function solTable(aba,rows,ind){
   let h='<table class="tbl"><thead><tr>'+
     '<th style="width:150px">DATA DO E-MAIL OU DO DOCUMENTO</th><th style="width:150px">DATA DO CUMPRIMENTO DA SOLICITAÇÃO</th>'+
     '<th style="width:100px">PRIORIDADE</th><th style="width:80px">DIAS</th><th style="width:90px">PONTUAÇÃO</th></tr></thead><tbody>';
   rows.forEach((r,i)=>{
     const rr=ind.rows[i];
     h+='<tr>'+
-      '<td><input type="date" '+lk+' value="'+esc(r.de)+'" oninput="setSol(\''+aba+'\','+i+',\'de\',this.value)"></td>'+
-      '<td><input type="date" '+lk+' value="'+esc(r.dc)+'" oninput="setSol(\''+aba+'\','+i+',\'dc\',this.value)"></td>'+
-      '<td><select '+lk+' onchange="setSol(\''+aba+'\','+i+',\'pr\',this.value)">'+selOpts(['ALTA','MÉDIA','BAIXA'],r.pr)+'</select></td>'+
+      '<td><input type="date" value="'+esc(r.de)+'" oninput="setSol(\''+aba+'\','+i+',\'de\',this.value)"></td>'+
+      '<td><input type="date" value="'+esc(r.dc)+'" oninput="setSol(\''+aba+'\','+i+',\'dc\',this.value)"></td>'+
+      '<td><select onchange="setSol(\''+aba+'\','+i+',\'pr\',this.value)">'+selOpts(['ALTA','MÉDIA','BAIXA'],r.pr)+'</select></td>'+
       '<td class="calc">'+(rr.d===''?'—':fmtNum(rr.d,0))+'</td>'+
       '<td class="calc'+(rr.p!==''&&rr.p<100?' bad':'')+'">'+(rr.p===''?'—':fmtNum(rr.p,0))+'</td></tr>';
   });
