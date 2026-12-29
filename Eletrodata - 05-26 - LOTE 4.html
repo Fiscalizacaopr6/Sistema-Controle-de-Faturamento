@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMR Eletrodata - 05-26 - LOTE 4</title>
+<meta property="og:title" content="IMR Eletrodata - 05/26 - LOTE 4 - Manutenção predial preventiva e corretiva">
+<style>
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;font-size:11px;background:#e8e8e8;color:#000;}
+
+/* ── PAGE ── */
+.page{background:#fff;width:1180px;max-width:98vw;margin:10px auto;padding:16px 20px;box-shadow:0 0 10px rgba(0,0,0,.35);}
+
+/* ── BARRA DE NAVEGAÇÃO ── */
+.tab-nav{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+.tab-info{font-size:12px;font-weight:bold;color:#1f3864;}
+.tab-hint{font-size:10px;color:#777;font-style:italic;margin-left:auto;}
+.per-box{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#1f3864;font-weight:bold;background:#eef2f9;border:1px solid #c3d0e6;border-radius:4px;padding:3px 8px;}
+.per-box select{font-family:Arial;font-size:11px;font-weight:bold;color:#1f3864;border:1px solid #9bb0d0;border-radius:3px;padding:2px 4px;background:#fff;cursor:pointer;}
+.lock-btn{font-size:10px;padding:4px 10px;border-radius:3px;cursor:pointer;font-weight:bold;font-family:Arial;border:1px solid;}
+.lock-btn.locked{background:#b71c1c;border-color:#8e1515;color:#fff;}
+.lock-btn.unlocked{background:#2e7d32;border-color:#1b5e20;color:#fff;}
+.tabbar{display:flex;gap:4px;padding:6px;background:#1f3864;border-radius:4px;margin-bottom:10px;}
+.tab-btn{flex:1 1 0;padding:7px 10px;font-size:11px;border:1px solid #2e74b5;background:#2e74b5;color:#fff;border-radius:3px;cursor:pointer;font-family:Arial;text-align:center;line-height:1.3;font-weight:bold;}
+.tab-btn.active{background:#fff;color:#1f3864;border-color:#fff;}
+.tab-btn small{display:block;font-weight:normal;font-size:9px;opacity:.9;}
+.tab-btn:hover{opacity:.92;}
+
+/* ── CABEÇALHO ── */
+.header-wrap{border:2px solid #1f3864;}
+.header-top{display:flex;align-items:stretch;}
+.header-logo{width:90px;border-right:1.5px solid #1f3864;display:flex;align-items:center;justify-content:center;padding:6px;background:#f5f5f5;}
+.header-logo span{font-size:9px;color:#777;text-align:center;line-height:1.3;font-weight:bold;}
+.header-title{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;text-align:center;}
+.header-title .org{font-size:11px;color:#1f3864;font-weight:bold;}
+.header-title .main{font-size:13px;font-weight:bold;color:#000;margin-top:2px;}
+.header-title .sub{font-size:10px;color:#555;margin-top:2px;font-style:italic;}
+.header-badge{width:86px;border-left:1.5px solid #1f3864;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1f3864;color:#fff;font-weight:bold;font-size:15px;letter-spacing:2px;}
+.header-badge small{font-size:9px;letter-spacing:0;font-weight:normal;margin-top:2px;text-align:center;line-height:1.25;}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid #1f3864;}
+.info-cell{border-right:1px solid #c3d0e6;border-bottom:1px solid #c3d0e6;padding:3px 6px;display:flex;flex-direction:column;}
+.info-cell.full{grid-column:1/-1;}
+.info-cell label{font-size:8.5px;font-weight:bold;color:#1f3864;letter-spacing:.3px;}
+.info-cell input{border:none;border-bottom:1px solid #d7dfee;font-size:11px;font-family:Arial;padding:1px 0;outline:none;background:transparent;}
+.info-cell input:focus{border-bottom-color:#1f3864;background:#fffde7;}
+.info-cell input:disabled{color:#444;background:transparent;border-bottom-color:#eee;}
+
+/* ── SEÇÕES ── */
+.sec-title{background:#1f3864;color:#fff;font-weight:bold;font-size:11px;padding:5px 10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.4px;}
+.sec-title .pts{font-size:11px;background:rgba(255,255,255,.18);border-radius:3px;padding:2px 8px;}
+.instrucao{background:#fffde7;border:1px solid #f0e2a0;border-left:4px solid #f9a825;padding:6px 10px;font-size:10.5px;line-height:1.45;margin:8px 0;}
+.na-box{background:#f3f3f3;border:1px dashed #aaa;color:#777;font-size:11px;font-weight:bold;text-align:center;padding:10px;letter-spacing:1px;}
+
+/* ── TABELAS ── */
+.tbl{width:100%;border-collapse:collapse;font-size:10px;}
+.tbl th{background:#2e74b5;color:#fff;border:1px solid #1f3864;padding:4px 5px;text-align:center;font-size:9.5px;line-height:1.25;}
+.tbl td{border:1px solid #b8c6dd;padding:2px 4px;text-align:center;vertical-align:middle;}
+.tbl td.l{text-align:left;}
+.tbl tr:nth-child(even) td{background:#f7f9fc;}
+.tbl td.calc{background:#eef5e9!important;font-weight:bold;color:#1b5e20;}
+.tbl td.calc.bad{background:#fdecea!important;color:#b71c1c;}
+.tbl tfoot td{background:#dce6f1!important;font-weight:bold;color:#1f3864;}
+.tbl input,.tbl select,.tbl textarea{width:100%;border:none;border-bottom:1px solid #c9b458;font-size:10px;font-family:Arial;padding:1px 2px;outline:none;background:#fffdf2;text-align:center;}
+.tbl td.l input,.tbl td.l textarea{text-align:left;}
+.tbl input:focus,.tbl select:focus,.tbl textarea:focus{background:#fff9c4;border-bottom-color:#1f3864;}
+.tbl input:disabled,.tbl select:disabled,.tbl textarea:disabled{background:#f2f2f2;color:#666;border-bottom-color:#ddd;cursor:not-allowed;}
+.tbl input.money{text-align:right;}
+
+/* ── BLOCO DE INDICADOR (ficha) ── */
+.ind-meta{display:grid;grid-template-columns:150px 1fr;font-size:10px;border:1px solid #c3d0e6;border-top:none;}
+.ind-meta .k{background:#eef2f9;color:#1f3864;font-weight:bold;padding:4px 8px;border-bottom:1px solid #dde4f0;border-right:1px solid #dde4f0;}
+.ind-meta .v{padding:4px 8px;border-bottom:1px solid #dde4f0;line-height:1.35;white-space:pre-line;}
+
+/* ── RELATÓRIOS DE MANUTENÇÃO PREVENTIVA ── */
+.rel-wrap{border:2px solid #2e7d32;border-radius:4px;margin-top:8px;overflow:hidden;}
+.rel-hdr{background:#2e7d32;color:#fff;font-weight:bold;font-size:11px;padding:6px 10px;display:flex;justify-content:space-between;gap:12px;cursor:pointer;letter-spacing:.3px;}
+.rel-hdr:hover{background:#357a38;}
+.rel-hdr .cnt{font-weight:normal;white-space:nowrap;}
+.rel-body{display:none;}
+.rel-body.open{display:block;}
+.rel-id{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #c8e6c9;}
+.rel-id .c{border-right:1px solid #e0f0e0;border-bottom:1px solid #e0f0e0;padding:3px 7px;display:flex;flex-direction:column;}
+.rel-id .c.w2{grid-column:span 2;}
+.rel-id .c.w4{grid-column:span 4;}
+.rel-id label{font-size:8.5px;font-weight:bold;color:#1b5e20;letter-spacing:.3px;}
+.rel-id input{border:none;border-bottom:1px solid #c8e6c9;font-size:11px;font-family:Arial;padding:1px 0;outline:none;background:transparent;}
+.rel-id input:focus{background:#f1f8e9;border-bottom-color:#2e7d32;}
+.rel-id input:disabled{color:#444;border-bottom-color:#eee;}
+.rel-eq{padding:4px 7px;border-bottom:1px solid #c8e6c9;}
+.rel-eq .t{font-size:8.5px;font-weight:bold;color:#1b5e20;margin-bottom:3px;letter-spacing:.3px;}
+.rel-eq .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;}
+.rel-eq input{border:none;border-bottom:1px solid #c8e6c9;font-size:11px;font-family:Arial;padding:1px 0;outline:none;background:transparent;}
+.rel-eq input:focus{background:#f1f8e9;border-bottom-color:#2e7d32;}
+.rel-legenda{font-size:9.5px;color:#1b5e20;background:#f1f8e9;padding:4px 8px;border-bottom:1px solid #c8e6c9;font-weight:bold;}
+.rel-tbl th{background:#2e7d32!important;border-color:#1b5e20!important;}
+.rel-tbl td{border-color:#cde6ce!important;}
+.rel-tbl tr:nth-child(even) td{background:#f6faf4;}
+.rel-grp td{background:#dcedc8!important;font-weight:bold;color:#1b5e20;text-align:left!important;font-size:10px;}
+.rel-tbl td.sit-ok{background:#e8f5e9!important;color:#1b5e20;font-weight:bold;}
+.rel-tbl td.sit-pend{background:#fff3e0!important;color:#e65100;font-weight:bold;}
+.rel-obs{padding:5px 7px;}
+.rel-obs .t{font-size:8.5px;font-weight:bold;color:#1b5e20;margin-bottom:3px;letter-spacing:.3px;}
+.rel-obs textarea{width:100%;min-height:62px;border:1px solid #c9b458;background:#fffdf2;font-family:Arial;font-size:11px;padding:5px;outline:none;resize:vertical;}
+.rel-obs textarea:disabled{background:#f2f2f2;color:#666;border-color:#ddd;}
+
+/* ── RESUMO / GLOSA ── */
+.res-wrap{border:2px solid #1f3864;margin-top:10px;}
+.res-tbl{width:100%;border-collapse:collapse;font-size:11px;}
+.res-tbl td{border:1px solid #c3d0e6;padding:4px 8px;}
+.res-tbl td.lbl{background:#eef2f9;font-weight:bold;color:#1f3864;width:55%;}
+.res-tbl td.val{text-align:right;font-weight:bold;}
+.res-tbl td.big{background:#e8f5e9;color:#1b5e20;font-size:13px;}
+.res-tbl td.alert{background:#ffebee;color:#b71c1c;}
+.faixa-txt{font-size:10px;color:#555;padding:5px 8px;background:#fafafa;border-top:1px solid #e0e0e0;line-height:1.5;}
+
+/* ── CRECHE ── */
+.creche-wrap{border:2px solid #f57f17;border-radius:4px;overflow:hidden;margin-top:10px;}
+.creche-hdr{background:#f57f17;color:#fff;font-weight:bold;font-size:11px;padding:5px 10px;letter-spacing:.5px;}
+.creche-table{width:100%;border-collapse:collapse;}
+.creche-table td{border:1px solid #ffe0b2;padding:4px 6px;font-size:11px;}
+.creche-table td.lbl{background:#fff8e1;font-weight:bold;color:#e65100;width:55%;}
+.creche-table td.val{background:#fffde7;text-align:right;}
+.creche-table td.res{background:#e8f5e9;font-weight:bold;text-align:right;color:#1b5e20;}
+.creche-table input{width:100%;border:none;border-bottom:1.5px solid #f57f17;font-size:11px;text-align:right;outline:none;background:transparent;font-family:Arial;padding:1px 2px;}
+.creche-table input:disabled{background:#f5f5f5;color:#888;cursor:not-allowed;border-bottom:1px solid #ddd;}
+.creche-warn{font-size:10px;color:#b71c1c;font-weight:bold;padding:5px 8px;background:#ffebee;display:none;line-height:1.4;}
+
+/* ── OBSERVAÇÕES / ASSINATURA ── */
+.oco-wrap{margin-top:10px;}
+.oco{width:100%;min-height:70px;border:1px solid #c9b458;background:#fffdf2;font-family:Arial;font-size:11px;padding:6px;outline:none;resize:vertical;}
+.oco:disabled{background:#f2f2f2;color:#666;border-color:#ddd;}
+.sign-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.sign-box{border:1px solid #1f3864;padding:6px 8px;min-height:74px;}
+.sign-box .t{font-size:9px;font-weight:bold;color:#1f3864;letter-spacing:.4px;}
+.sign-box .carimbo{font-size:10px;white-space:pre-line;color:#1b5e20;font-weight:bold;margin-top:4px;line-height:1.4;}
+.sign-box .vazio{font-size:10px;color:#999;font-style:italic;margin-top:6px;}
+
+/* ── BOTÕES ── */
+.btn-bar{display:flex;gap:10px;justify-content:center;margin-top:14px;}
+.btn{padding:8px 20px;font-size:12px;border:none;border-radius:4px;cursor:pointer;font-weight:bold;font-family:Arial;}
+.btn:hover{opacity:.85;}
+.btn-print{background:#1f3864;color:#fff;}
+.pend{outline:2px solid #b71c1c!important;outline-offset:1px;background:#ffebee!important;}
+.pend-lista{font-size:11.5px;color:#333;line-height:1.5;margin:4px 0 2px;padding-left:18px;}
+.pend-lista li{margin-bottom:7px;}
+.pend-lista b{color:#b71c1c;}
+
+@media print{
+  body{background:#fff;}
+  .page{width:auto;box-shadow:none;margin:0;padding:0;}
+  .tabbar,.tab-nav,.no-print{display:none!important;}
+  .rel-body{display:block!important;}
+  .sec-title{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  @page{size:A4 portrait;margin:8mm;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- barra de navegação -->
+  <div class="tab-nav">
+    <span class="tab-info" id="tabInfo"></span>
+    <span class="per-box"><label for="selPeriodo">PERÍODO:</label><select id="selPeriodo" onchange="setPeriodo(this.value)"></select></span>
+    <span id="cloudStatus" style="font-size:10px;color:#1565c0;font-weight:bold;white-space:nowrap;"></span>
+    <button class="lock-btn unlocked" id="lockBtn" onclick="toggleLock()">🔓 Destravado</button>
+    <span class="tab-hint">Preencha as células em amarelo. Pontuação, graus e valores são calculados.</span>
+  </div>
+  <div class="tabbar" id="tabbar"></div>
+
+  <!-- cabeçalho -->
+  <div class="header-wrap">
+    <div class="header-top">
+      <div class="header-logo"><span>UFRJ<br>PR-6</span></div>
+      <div class="header-title">
+        <div class="org">UNIVERSIDADE FEDERAL DO RIO DE JANEIRO — PRÓ-REITORIA DE GESTÃO E GOVERNANÇA (PR-6)</div>
+        <div class="main">INSTRUMENTO DE MEDIÇÃO DE RESULTADO</div>
+        <div class="sub" id="hdSub"></div>
+      </div>
+      <div class="header-badge">IMR<small>ATUALIZADO CONFORME TERMO INICIAL DE CONTRATO</small></div>
+    </div>
+    <div class="info-grid">
+      <div class="info-cell"><label>CONTRATO Nº</label><input id="hdContrato" oninput="setHdr('contrato',this.value)"></div>
+      <div class="info-cell"><label>LOTE</label><input id="hdLote" oninput="setHdr('lote',this.value)"></div>
+      <div class="info-cell"><label>AVALIAÇÃO REFERENTE AO PERÍODO</label><input id="hdPeriodo" disabled></div>
+      <div class="info-cell full"><label>UNIDADES</label><input id="hdUnidades" oninput="setHdr('unidades',this.value)"></div>
+      <div class="info-cell full"><label>CONTRATADA</label><input id="hdContratada" oninput="setHdr('contratada',this.value)"></div>
+      <div class="info-cell"><label>FISCAL OPERACIONAL</label><input id="hdFiscalOp" oninput="setHdr('fiscalOp',this.value)"></div>
+      <div class="info-cell"><label>FISCAL ADMINISTRATIVO</label><input id="hdFiscalAdm" oninput="setHdr('fiscalAdm',this.value)"></div>
+      <div class="info-cell"><label>NATUREZA DO SERVIÇO</label><input id="hdNatureza" disabled></div>
+    </div>
+  </div>
+
+  <!-- conteúdo -->
+  <div id="content"></div>
+
+  <!-- botões -->
+  <div class="btn-bar no-print">
+    <button class="btn btn-print" onclick="abrirAssinatura()">✍️ Assinar e enviar</button>
+    <button class="btn btn-print" id="btnPDFaba" onclick="salvarPDFAba(this)">⬇️ Baixar PDF</button>
+  </div>
+
+</div>
+
+<!-- ══ MODAL DE ASSINATURA ══ -->
+<div id="assModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border:2px solid #1f3864;border-radius:8px;width:360px;max-width:92vw;padding:18px 20px;font-family:Arial;box-shadow:0 8px 30px rgba(0,0,0,.4);">
+    <div style="font-size:14px;font-weight:bold;color:#1f3864;margin-bottom:4px;">✍️ Assinatura do Fiscal do Contrato</div>
+    <div style="font-size:11px;color:#555;margin-bottom:12px;">Informe seu <b>SIAPE</b> e a <b>senha</b> cadastrada na tela de Assinaturas.</div>
+    <label style="font-size:11px;font-weight:bold;color:#1f3864;display:block;">SIAPE</label>
+    <input type="text" id="assSiapeInp" inputmode="numeric" autocomplete="off" style="width:100%;margin:2px 0 10px;padding:7px;border:1px solid #aaa;border-radius:4px;font-family:Arial;font-size:12px;">
+    <label style="font-size:11px;font-weight:bold;color:#1f3864;display:block;">Senha</label>
+    <input type="password" id="assSenhaInp" autocomplete="off" onkeydown="if(event.key==='Enter')confirmarAssinatura()" style="width:100%;margin:2px 0 6px;padding:7px;border:1px solid #aaa;border-radius:4px;font-family:Arial;font-size:12px;">
+    <div id="assMsg" style="font-size:11px;min-height:16px;margin:4px 0;color:#555;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+      <button onclick="fecharAssinatura()" style="padding:7px 14px;border:1px solid #999;background:#eee;border-radius:4px;cursor:pointer;font-family:Arial;">Cancelar</button>
+      <button id="assBtn" onclick="confirmarAssinatura()" style="padding:7px 18px;border:none;background:#1f3864;color:#fff;border-radius:4px;cursor:pointer;font-weight:bold;font-family:Arial;">Assinar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DE PENDÊNCIAS ══ -->
+<div id="pendModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border:2px solid #b71c1c;border-radius:8px;width:480px;max-width:94vw;padding:18px 20px;font-family:Arial;box-shadow:0 8px 30px rgba(0,0,0,.4);">
+    <div style="font-size:14px;font-weight:bold;color:#b71c1c;margin-bottom:4px;">⚠️ Não é possível assinar ainda</div>
+    <div style="font-size:11px;color:#555;margin-bottom:10px;">Corrija o que está abaixo nesta aba e clique novamente em <b>Assinar e enviar</b>.</div>
+    <ul class="pend-lista" id="pendLista"></ul>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+      <button onclick="fecharPendencias()" style="padding:7px 18px;border:none;background:#b71c1c;color:#fff;border-radius:4px;cursor:pointer;font-weight:bold;font-family:Arial;">Entendi, corrigir</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   IMR ELETRODATA ENGENHARIA LTDA — CONTRATO 05/26 — LOTE 4
+   Réplica em HTML de duas planilhas do contrato:
+     · "Material e Serviço Pré-Aprovado TA 01-26"  → aba PRÉ-APROVADO
+     · "Com necessidade de aprovação"              → aba COM APROVAÇÃO
+   O mês não é mais uma aba: a troca de período é feita pela LISTA SUSPENSA
+   no alto da tela, e cada período guarda os dados das duas abas.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════ PERÍODOS ═══════════════════ */
+const MESES_CAP=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+// 13 períodos: Fevereiro/2026 … Fevereiro/2027 (mesmos meses das planilhas de origem)
+const NUM_MONTHS=13;
+const MES_INICIAL=1, ANO_INICIAL=2026;   // Fevereiro/2026
+function periodLabel(m,y){ return MESES_CAP[m]+'/'+y; }
+function defaultPeriodo(idx){ const t=MES_INICIAL+idx; const y=ANO_INICIAL+Math.floor(t/12); const m=((t%12)+12)%12; return periodLabel(m,y); }
+function periodoDe(i){ return (state&&state.months[i]&&state.months[i].periodo)||defaultPeriodo(i); }
+
+/* ═══════════════════ DADOS DO CONTRATO — LOTE 1 ═══════════════════ */
+const HDR_PADRAO={
+  contrato:'05/26',
+  lote:'LOTE 4',
+  unidades:'',
+  contratada:'ELETRODATA ENGENHARIA LTDA – EM RECUPERAÇÃO JUDICIAL',
+  fiscalOp:'',
+  fiscalAdm:''
+};
+const HDR_KEYS=Object.keys(HDR_PADRAO);
+
+// Postos do LOTE 4 (CATSER 5380) — valor mensal contratado por posto
+const CARGOS_PADRAO=[
+  {catser:'5380', cargo:'Auxiliar de Eletricista - 44h seg a sex',       qtd:'3', vlrUnit:'5424.30'},
+  {catser:'5380', cargo:'Eletricista - 44h seg a sex',                   qtd:'4', vlrUnit:'7480.15'},
+  {catser:'5380', cargo:'Pedreiro - 44h seg a sex',                      qtd:'3', vlrUnit:'5670.47'},
+  {catser:'5380', cargo:'Auxiliar de Manutenção Predial - 44h seg a sex', qtd:'7', vlrUnit:'4167.98'},
+  {catser:'5380', cargo:'Mecânico de Refrigeração',                      qtd:'1', vlrUnit:'7480.14'},
+  {catser:'5380', cargo:'Oficial de Manutenção Predial',                 qtd:'1', vlrUnit:'5937.70'},
+  {catser:'5380', cargo:'Auxiliar Administrativo',                       qtd:'1', vlrUnit:'4451.23'},
+  {catser:'5380', cargo:'Bombeiro Hidráulico - 44h seg a sex',           qtd:'3', vlrUnit:'5736.39'},
+  {catser:'5380', cargo:'Encarregado Geral - 44h seg a sex',             qtd:'3', vlrUnit:'9194.66'},
+];
+const HORAS_POR_POSTO=220;              // horas contratadas por posto/mês
+
+const MAT_CONTRATADO=38605.02;          // Custo com Materiais de Reposição
+const MAT_SINAPI=0.1416, MAT_BDI=0.1975;
+const PRE_CONTRATADO=107400.00;          // Serviços Eventuais de Manutenção — Pré-Aprovado
+const PRE_SINAPI=0.1415, PRE_BDI=0.2568;
+const APR_CONTRATADO=941399.04;         // Com Necessidade de Aprovação pelo Ordenador
+const APR_SINAPI=0.1415, APR_BDI=0.2568;
+const VLR_CONTRATADO_MENSAL=310600.96; // Valor Contratado Mensal (LOTE 4)
+const CRECHE_DEP_PADRAO='526.64';       // reembolso por dependente (Anexo I da IN SEGES/MGI 147/2026)
+const DIAS_TRAB_PADRAO='27';
+
+const LINHAS_OS=19;      // Indicador 2 — ordens de execução de serviço
+const LINHAS_SOL=16;     // Indicador 3 — solicitações formais
+const LINHAS_ORDENS=15;  // tabela de ordens de serviço da aba COM APROVAÇÃO
+const SITUACOES=['EXECUTADO','NÃO EXECUTADO','NÃO SE APLICA'];
+
+/* ═══════════ RELATÓRIOS DE MANUTENÇÃO PREDIAL PREVENTIVA E CORRETIVA ═══════════
+   Itens de cada relatório, exatamente como nas abas "Relatório ... " da planilha.
+   Os cinco modelos são iguais em todos os meses em que aparecem.                 */
+const RELATORIOS={
+ mensal:{rotulo:'MENSAL', itens:[
+  {grupo:"1. ELÉTRICA: ILUMINAÇÃO GERAL"},
+  {n:"1.1", d:"Verificação das luminárias e seus componentes (lâmpadas, reatores e soquetes) com troca, se necessário for;"},
+  {n:"1.2", d:"Teste de corrente e verificação visual das tomadas, de uso comum e especifico;"},
+  {n:"1.3", d:"Teste de funcionamento da eficiência e autonomia das lâmpadas de emergência, bem como sua fixação;"},
+  {n:"1.4", d:"Reaperto dos parafusos de fixação das tampas e das tomadas;"},
+  {n:"1.5", d:"Limpeza das caixas de fixação das tomadas;"},
+  {n:"1.6", d:"Checar a disponibilidade dos circuitos elétricos de locais onde a Edificação, por meio de sua Fiscalização, mostre interesse em aumentar sua carga instalada (pontos de iluminação e tomada);"},
+  {n:"1.7", d:"Instalar novas tomadas e/ou interruptores, observando a necessidade de se colocar eletrodutos e caixas embutidas, onde não será admitida fiação solta ou sem a tubulação adequada;"},
+  {n:"1.8", d:"Identificação dos circuitos, confecção gráfica do diagrama dos circuitos identificados e fixação do mesmo na parte interna da tampa do quadro com papel “contact” transparente."},
+  {grupo:"2. HIDROSSANITÁRIAS: PEÇAS SANITÁRIAS (LOUÇAS, METAIS E EQUIPAMENTOS DIVERSOS)"},
+  {n:"2.1", d:"Verificação do conjunto das válvulas de descarga e todos seus componentes;"},
+  {n:"2.2", d:"Verificação das torneiras, sua capacidade de estanqueidade do reparo e fixação;"},
+  {n:"2.3", d:"Verificação dos mictórios, sua capacidade de estanqueidade do reparo e fixação;"},
+  {n:"2.4", d:"Verificação dos vasos sanitários, sua fixação e funcionamento adequado sem obstrução;"},
+  {n:"2.5", d:"Verificação das pias, cubas, tanques e lavatórios."},
+  {grupo:"3. PAREDES, PAINEL E REVESTIMENTO, PINTURA: ÁREAS INTERNAS E EXTERNAS"},
+  {n:"3.1", d:"Verificar estado geral de conservação dos revestimentos de paredes, (pinturas, rejuntamento, rodapés, fixações, proteções, calafetação de juntas, etc.);"},
+  {n:"3.2", d:"Verificar estado geral de conservação dos revestimentos de tetos (pinturas, rejuntamento, fixações, proteções, calafetação de juntas, etc.);"},
+  {n:"3.3", d:"Verificar estado geral de conservação dos revestimentos de pisos (pinturas, rejuntamento, fixações, proteções, calafetação de juntas, etc.);"},
+  {n:"3.4", d:"Verificar a existência de trincas, manchas e infiltrações, identificando a origem;"},
+  {n:"3.5", d:"Verificação de infiltrações por falha do sistema de impermeabilização de áreas molhadas."},
+  {grupo:"4. COBERTURAS: COBERTURAS, LAJES E MARQUISES"},
+  {n:"4.1", d:"Avaliação das telhas, rufos, chapins, beiral e estrutura do telhado;"},
+  {n:"4.2", d:"Avaliação e mapeamento dos pontos de umidade;"},
+  {n:"4.3", d:"Limpeza geral do telhado, lajes e coberturas;"},
+  {n:"4.4", d:"Limpeza de calhas, chapins, drenos e pontos de escoamento de telhados e coberturas;"},
+  {n:"4.5", d:"Revisão e fixação de telhas, calhas e rufos;"},
+  {n:"4.6", d:"Avaliação do sistema de impermeabilização (proteção mecânica, caimento, aderência de mantas e se necessário teste de estanqueidade)."},
+ ]},
+ bimestral:{rotulo:'BIMESTRAL', itens:[
+  {grupo:"1. ELÉTRICA: ILUMINAÇÃO GERAL"},
+  {n:"1.1", d:"Verificação dos interruptores das lâmpadas quanto às condições visuais e operacionais;"},
+  {n:"1.2", d:"Limpeza das luminárias;"},
+  {n:"1.3", d:"Limpeza das lâmpadas e verificação de sua estabilidade;"},
+  {n:"1.4", d:"Reaperto dos parafusos de sustentação das luminárias e verificação de sua estabilidade;"},
+  {n:"1.5", d:"Reaperto dos contatos dos reatores;"},
+  {n:"1.6", d:"Reaperto dos parafusos nas bases dos soquetes;"},
+  {n:"1.7", d:"Verificação dos parafusos de contato das tomadas;"},
+  {n:"1.8", d:"Verificação de todos os tipos de eletrodutos, eletrocalhas, perfilados, inclusive suas fixações;"},
+  {n:"1.9", d:"Reaperto dos parafusos de fixação (braçadeiras) dos eletrodutos, eletrocalhas e perfilados se necessário;"},
+  {n:"1.10", d:"Limpeza de eletrodutos, eletrocalhas e perfilados com pano úmido e verificação da eficiência de seus encaixes nas suas conexões (luvas, curvas, etc.);"},
+  {n:"1.11", d:"Instalação, e remanejamento, de novas luminárias internas, externas e holofotes, conforme orientações da Fiscalização;"},
+  {n:"1.12", d:"Medição do nível de iluminância dos ambientes acadêmicos (conforme NBR-5413), apresentando relatório do resultado;"},
+  {grupo:"1. ELÉTRICA: QUADRO GERAL"},
+  {n:"1.13", d:"Verificação de aquecimento no disjuntor No-Fuse geral com Termômetro Infravermelho, sua fixa- ção e contatos de entrada e saída;"},
+  {n:"1.14", d:"Verificação de aquecimento dos disjuntores monofásicos, bifásicos e trifásicos com Termômetro Infravermelho, suas fixações e contatos de entrada e saída;"},
+  {grupo:"1. ELÉTRICA: MOTORES E BOMBAS"},
+  {n:"1.15", d:"Verificação dos contatos das chaves magnéticas para os devidos reparos e/ou trocas necessárias;"},
+  {grupo:"2. HIDRO SANITÁRIAS: TUBULAÇÃO HIDRÁULICA E SANITÁRIA"},
+  {n:"2.1", d:"Verificação do nível de água da cisterna;"},
+  {n:"2.2", d:"Verificação da aparência da água da cisterna (turbidez e odor);"},
+  {n:"2.3", d:"Verificação do funcionamento da válvula de admissão na rede de abastecimento de agua;"},
+  {grupo:"2. HIDRO SANITÁRIAS: EQUIPAMENTOS"},
+  {n:"2.4", d:"Inspeção do funcionamento das válvulas de retenção da rede;"},
+  {n:"2.5", d:"Inspeção do funcionamento das boias inferiores e superiores;"},
+  {n:"2.6", d:"Relacionar (e informar) as unidades que não estiverem funcionando corretamente;"},
+  {n:"2.7", d:"Verificação do funcionamento dos automáticos de boias nos reservatórios inferiores e superiores com limpeza geral, engraxamento e isolamento para proteção dos contatos e fio de alimentação;"},
+  {grupo:"3. PAREDES, PAINEL E REVESTIMENTO, PINTURA, COBERTURA: ÁRES INTERNAS E EXTERNAS"},
+  {n:"3.1", d:"Avaliação do estado de estabilidade de paredes de alvenarias, elementos vazados e outros elementos pertencentes ás alvenarias"},
+  {n:"3.2", d:"Avaliação do estado de estabilidade de calçadas, pátios, corredores e halls de acesso;"},
+  {n:"3.3", d:"Avaliação do estado de estabilidade de tetos, marquises, forros e rebaixamentos de teto;"},
+  {n:"3.4", d:"Avaliação do estado de estabilidade de divisórias;"},
+  {n:"3.5", d:"Verificar fixação e prumo das divisórias;"},
+  {n:"3.6", d:"Verificação do estado de conservação e funcionamento de dobradiças, maçanetas, pinos e parafusos de fixação das divisórias e portas;"},
+  {n:"3.7", d:"Verificar estado geral de conservação de cercas, alambrados, muros e portões."},
+ ]},
+ trimestral:{rotulo:'TRIMESTRAL', itens:[
+  {n:"1.1", d:"Medição e verificação da integridade do isolamento dos circuitos a partir do estado dos fios e suas emendas;"},
+  {n:"1.2", d:"Medição e controle de amperagem (com alicate de amperímetro) dos cabos de alimentação dos com todos os circuitos ligados, se necessário for;"},
+  {n:"1.3", d:"Medição e controle de amperagem (com alicate de amperímetro) dos fios de saída de cada disjuntor monofásicos, bifásicos e trifásicos, com o devido balanceamento de carga (equilíbrio de fases) com todos os circuitos ligados, se necessário for;"},
+  {n:"1.4", d:"Verificação dos contatos de entrada e saída dos disjuntores, com substituição dos parafusos se necessário for;"},
+  {n:"1.5", d:"Reaperto dos parafusos de contatos dos disjuntores monofásicos, bifásicos e trifásicos, com substituição dos parafusos se necessário for;"},
+  {n:"1.6", d:"Reaperto da fixação dos disjuntores, com substituição dos parafusos se necessário for;"},
+  {n:"1.7", d:"Reaperto dos parafusos de fixação das tampas dos quadros de luz, com substituição dos parafusos se necessário for;"},
+  {n:"1.8", d:"Verificação da tensão das molas dos disjuntores termomagnéticos, com substituição do disjuntor se necessário for;"},
+  {n:"1.9", d:"Verificação de aquecimento e funcionamento dos disjuntores termomagnéticos;"},
+  {n:"1.10", d:"Verificação da existência de ruídos anormais, elétricos e mecânicos;"},
+  {n:"1.11", d:"Verificação de aquecimento nos cabos de alimentação;"},
+  {n:"1.12", d:"Inspeção nas chaves seccionadoras;"},
+  {n:"1.13", d:"Inspeção nas conexões de saídas dos disjuntores, evitando pontos de resistência elevada;"},
+  {n:"1.14", d:"Inspeção nos isoladores e conexões;"},
+  {n:"1.15", d:"Verificação do equilíbrio de fases nos alimentadores com todos os circuitos ligados;"},
+  {n:"1.16", d:"Medição de amperagem (com alicate de amperímetro) e alimentadores em todas as saídas dos disjuntores termomagnéticos;"},
+  {n:"1.17", d:"Verificação da concordância das condições de amperagem máximas permitidas para cada unidade predial;"},
+  {n:"1.18", d:"Reaperto dos parafusos de contato dos disjuntores;"},
+  {n:"1.19", d:"Verificação da fixação e estado barramentos e conexões;"},
+  {n:"1.20", d:"Reaperto da fixação dos disjuntores termomagnéticos;"},
+  {n:"1.21", d:"Verificação do equilíbrio de fases nos circuitos;"},
+  {n:"1.22", d:"Reaperto dos conectores e ligação;"},
+  {n:"1.23", d:"Verificação da pressão das molas dos disjuntores termomagnéticos;"},
+  {grupo:"2. ELÉTRICA: MOTORES E BOMBAS"},
+  {n:"2.1", d:"Trocar o óleo, quando for o caso;"},
+  {n:"2.2", d:"Limpeza e reaperto de todos os contatos, bornes de ligação, bem como os suportes no quadro comando;"},
+  {grupo:"3. HIDROSSANITÁRIAS: TUBULAÇÃO HIDRÁULICA E SANITÁRIA"},
+  {n:"3.1", d:"Verificação da capacidade de funcionamento e estanqueidade os registros, válvulas e sifões;"},
+  {n:"3.2", d:"Limpeza e desentupimento das galerias de águas pluviais;"},
+  {n:"3.3", d:"Limpeza e desentupimento das galerias de rede de esgoto;"},
+  {n:"3.4", d:"Identificação e mapeamento das caixas de passagens, caixas de inspeção e outras, danificadas nas redes de esgoto."},
+  {n:"3.5", d:"Identificação e mapeamento das caixas de passagens, caixas de inspeção e outras, danificadas nas redes de águas pluviais."},
+  {n:"3.6", d:"Limpar ralos sifonados, caixas de gordura, de passagem e de inspeção."},
+ ]},
+ semestral:{rotulo:'SEMESTRAL', itens:[
+  {grupo:"1. ELÉTRICA: ILUMINAÇÃO GERAL"},
+  {n:"1.1", d:"Instalação e remanejamento de novas luminárias internas e externas e holofotes, de acordo com as orientações da fiscalização;"},
+  {n:"1.2", d:"Medição do nível de iluminância dos ambientes acadêmicos (NBR-5413), apresentando relatório do resultado;"},
+  {grupo:"2. ELÉTRICA: QUADRO GERAL"},
+  {n:"2.1", d:"Controle e medição de amperagem (com alicate de amperímetro) nos fios de saída de cada disjuntor monofásicos, bifásicos e trifásicos, com o devido balanceamento de carga (equilíbrio de fases) com todos os circuitos ligados, se necessário for;"},
+  {n:"2.2", d:"Controle e medição de amperagem (com alicate de amperímetro) dos cabos de alimentação dos QDs, com o devido balanceamento de carga, com todos os circuitos ligados, se necessário for;"},
+  {n:"2.3", d:"Verificar os circuitos de controle, medição e sinalização;"},
+  {n:"2.4", d:"Verificar os abafadores (corta arcos);"},
+  {n:"2.5", d:"Verificar, criar, se for o caso, e corrigir (desobstruir) o sistema de ventilação;"},
+  {n:"2.6", d:"Verificação da resistência de aterramento, mantendo-se dentro dos limites normatizados;"},
+  {n:"2.7", d:"Inspeção dos cabos de alimentação para prevenir aquecimento (estado de isolamento);"},
+  {n:"2.8", d:"Reaperto dos parafusos de fixação dos barramentos e ferragens;"},
+  {grupo:"3. ELÉTRICA: MOTORES E BOMBAS"},
+  {n:"3.1", d:"Medição da resistência de isolamento dos motores e leitura da voltagem entre fases e amperagens por fase com motores em carga."},
+  {n:"3.2", d:"Testar o isolamento entre cabos de alimentação;"},
+  {n:"3.3", d:"Inspecionar e ajustar, caso necessário, o selo mecânico;"},
+  {n:"3.4", d:"Verificar os rolamentos;"},
+  {n:"3.5", d:"Inspeção das válvulas de retenção;"},
+  {n:"3.6", d:"Inspeção do funcionamento das boias inferiores e superiores, com substituição das boias com rendimento insatisfatório;"},
+  {n:"3.7", d:"Verificação do alinhamento do eixo das bombas;"},
+  {n:"3.8", d:"Medição da folga das luvas de acoplamento;"},
+  {n:"3.9", d:"Limpar o dreno de água;"},
+  {n:"3.10", d:"Apertar os parafusos de fixação das bases das bombas;"},
+  {n:"3.11", d:"Inspeção dos cabos de alimentação do quadro geral das bombas;"},
+  {grupo:"4. ELÉTRICA: SISTEMA DE PROTEÇÃO CONTRA DESCARGAS ATMOSFÉRICAS (SPDA)"},
+  {n:"4.1", d:"Medição da continuidade elétrica dos condutores do aterramento do SPDA a fim de comprovar a continuidade elétrica dos trechos; *OBS: Somente com a medição de continuidade é possível comprovar a integridade física dos eletrodos de aterramento e suas conexões"},
+  {n:"4.2", d:"Realizar a medição da resistência de terra. Essa resistência não deverá ser superior a 5 (cinco) ohms na época de maior seca da região. Os resultados obtidos deverão constar de relatório mensal, correspondente ao mês da medição;"},
+  {n:"4.3", d:"Verificação da conexão cordoalha/aterramento;"},
+  {n:"4.4", d:"Verificação da deterioração e corrosão dos captores, condutores de descida e conexões;"},
+  {n:"4.5", d:"Verificação da corrosão dos eletrodos de aterramento;"},
+  {n:"4.6", d:"Verificação da integridade física dos condutores;"},
+  {n:"4.7", d:"Verificação do estado dos isoladores;"},
+  {n:"4.8", d:"Verificação das cordoalhas de descida;"},
+  {n:"4.9", d:"Verificação da continuidade entre os eletrodos de aterramento até o ponto do para- raios;"},
+ ]},
+ anual:{rotulo:'ANUAL', itens:[
+  {grupo:"1. ELÉTRICA: QUADRO GERAL"},
+  {n:"1.1", d:"Realizar manobras elétricas para identificação de circuitos e projetos para novas instalações;"},
+  {n:"1.2", d:"Aferir instrumentos;"},
+  {n:"1.3", d:"Limpeza interna e externa do QD;"},
+  {n:"1.4", d:"Lubrificação nas dobradiças e fechos das portas dos quadros;"},
+  {n:"1.5", d:"Medição da resistência dos cabos de alimentação;"},
+  {n:"1.6", d:"Limpeza geral dos barramentos, conexões e disjuntores;"},
+  {n:"1.7", d:"Verificação da regulagem do disjuntor geral;"},
+  {n:"1.8", d:"Inspeção do barramento e terminais conectores;"},
+  {n:"1.9", d:"Alinhamento dos contatos, movimentos livres;"},
+  {n:"1.10", d:"Limpeza geral dos barramentos, isoladores e disjuntores;"},
+  {grupo:"2. ELÉTRICA: SISTEMA DE PROTEÇÃO CONTRA DESCARGAS ATMOSFÉRICAS (SPDA)"},
+  {n:"2.1", d:"Revisar de forma criteriosa por um profissional habilitado se todos os componentes do SPDA estão em boas condições e são capazes de cumprir suas funções, que não apresentem corrosão dentre outros, e atendam de forma integral à Norma Técnica a NBR 5419. Essa verificação irá gerar um relatório técnico a ser entregue à Fiscalização devidamente assinado pelo profissional habilitado."},
+ ]},
+};
+
+/* Cadência dos relatórios, ancorada em Fevereiro/2026 (índice 0) — a mesma
+   sequência de abas da planilha:
+     mensal      todo mês
+     bimestral   a cada 2 meses  (Mar, Mai, Jul, Set, Nov/26, Jan/27)
+     trimestral  a cada 3 meses  (Abr, Jul, Out/26, Jan/27)
+     semestral   a cada 6 meses  (Jul/26, Jan/27)
+     anual       a cada 12 meses (Jan/27)                                          */
+function relatoriosDoMes(i){
+  const r=['mensal'];
+  if(i%2===1)  r.push('bimestral');
+  if(i%3===2)  r.push('trimestral');
+  if(i%6===5)  r.push('semestral');
+  if(i%12===11) r.push('anual');
+  return r;
+}
+function itensDoRel(k){ return RELATORIOS[k].itens.filter(x=>x.n).length; }
+const REL_KEYS=Object.keys(RELATORIOS);
+
+/* Textos dos indicadores (iguais às planilhas) */
+const T_INSTR_PREV='Relatórios de manutenção preventiva, comprovando a execução dos serviços de manutenção preventiva (mensais, bimestrais, trimestrais, semestrais e anual).';
+const T_FAIXA_PREV='De 100% a 70% dos serviços executados : 100 pontos.\nDe 70% a 50% dos serviços executados : 90 pontos.\nIgual ou abaixo de 50% dos serviços executados : 80 pontos.';
+const T_INSTR_SOL='Correios eletrônicos enviados à contratada e solicitações efetuadas em reuniões presenciais registradas por escrito.';
+const T_FIM_SOL='Garantir que a Contratada atenda às solicitações efetuadas pela Contratante, seja por escrito (atas/relatórios de reunião) ou por correio eletrônico, nos prazos estipulados nestes documentos.';
+const T_INSTR_CORR='“Relatório de Manutenção Preventiva e Corretiva” e “Relatório de Ocorrências”.';
+const T_META_CORR='Que a contratante tenha o registro formal de todas as necessidades (ocorrências) de manutenção corretiva relatadas nos relatórios de manutenção, de maneira a permitir o planejamento de ações corretivas apontadas pela contratada.';
+const T_INSTR_DOC='Relatórios de Manutenção Preventiva e Corretiva, Ordens de Serviço, Recibos de Entrega de Material, Relatório de Ocorrências e Registros de Visita.';
+const T_META_DOC='Obter toda a informação sobre o estado de conservação das edificações, de maneira a consultá-las nas documentações, servindo, assim, aos procedimentos de controle, acompanhamento e planejamento dos serviços corretivos a executar.';
+const T_INSTR_OS='Ordens de serviço não atendidas.';
+const T_META_OS='Obter a totalidade de ordens de serviço emitidas pela Contratante não atendidas pela Contratada.';
+const T_INSTR_SOLNA='Solicitações formais não atendidas (E-mails, Relatórios/Atas de Reunião, Relatório de Ocorrências).';
+const T_META_SOLNA='Garantir a resposta da contratada a todas as solicitações formais efetuadas pela contratante em tempo hábil.';
+const T_CRONO='Cumprimento do prazo de execução dos serviços eventuais, conforme Cronograma Físico-Financeiro aprovado pela Fiscalização.';
+const T_INSTR_CRONO='E-mail de solicitação do serviço, planilha orçamentária e Cronograma Físico-Financeiro aprovado pela Fiscalização, apresentados na fase de solicitação do recurso; Ordem de Execução de Serviço emitida após a emissão do empenho e a autorização de início do serviço; e relatório/termo de conclusão do serviço. As datas de início e de término previstas neste indicador são as aprovadas no Cronograma Físico-Financeiro de cada serviço, não se aplicando prazos fixos por grau de prioridade.';
+const T_FAIXA_GLOSA='Pontuação média de 95 a 100 : 100% do valor fixo mensal.\nPontuação média de 90 a 94 : 98% do valor fixo mensal.\nPontuação média igual ou menor a 89 : 95% do valor fixo mensal.';
+
+const ABAS=[
+  {id:'pre', t:'SERVIÇOS EVENTUAIS PRÉ-APROVADOS', sub:'sem necessidade de aprovação'},
+  {id:'apr', t:'SERVIÇOS EVENTUAIS COM NECESSIDADE DE APROVAÇÃO', sub:'aprovação pelo Ordenador de Despesas'}
+];
+
+const STORAGE_KEY='IMR_ELETRODATA_0526_LOTE4';
+const SENHA_PADRAO='123456';
+let state=null;
+let currentTab='pre';
+
+/* ═══════════════════ ESTADO ═══════════════════ */
+function blankCargos(){ return CARGOS_PADRAO.map(c=>({catser:c.catser,cargo:c.cargo,qtd:c.qtd,vlrUnit:c.vlrUnit,semCob:''})); }
+function blankRelUm(k){
+  return {edif:'',data:'',hIni:'',hFim:'',equipe:Array(12).fill(''),obs:'',
+          chk:Array(RELATORIOS[k].itens.length).fill('')};
+}
+function blankRel(){ const o={}; REL_KEYS.forEach(k=>{ o[k]=blankRelUm(k); }); return o; }
+function blankPre(){
+  return {
+    rel:blankRel(),
+    os:Array.from({length:LINHAS_OS},()=>({n:'',dp:'',hp:'',dc:'',hc:'',pr:''})),
+    sol:Array.from({length:LINHAS_SOL},()=>({de:'',dc:'',pr:''})),
+    ocorNaoReg:'', preench:'', osNaoAtend:'', solNaoAtend:'',
+    cargos:blankCargos(),
+    diasTrab:DIAS_TRAB_PADRAO,
+    matGasto:'', preGasto:'',
+    crecheUnit:'0', crecheAprov:'0', crecheDep:CRECHE_DEP_PADRAO,
+    obs:'', carimbo:'', dataFisc:''
+  };
+}
+function blankApr(){
+  return {
+    os:Array.from({length:LINHAS_OS},()=>({n:'',di:'',dp:'',dc:''})),
+    sol:Array.from({length:LINHAS_SOL},()=>({de:'',dc:'',pr:''})),
+    preench:'', osNaoAtend:'', solNaoAtend:'',
+    ordens:Array.from({length:LINHAS_ORDENS},()=>({os:'',desc:'',emp:'',vlrEmp:'',vlrServ:'',parcela:'',saldo:''})),
+    obs:'', carimbo:'', dataFisc:''
+  };
+}
+function blankMonth(idx){
+  return { periodo:defaultPeriodo(idx), hdr:Object.assign({},HDR_PADRAO), pre:blankPre(), apr:blankApr() };
+}
+function defaultState(){
+  const months=[]; for(let i=0;i<NUM_MONTHS;i++) months.push(blankMonth(i));
+  return {locked:true,pwd:SENHA_PADRAO,periodoAtual:0,months};
+}
+function mesAtual(){ const i=Number(state.periodoAtual); return (i>=0&&i<NUM_MONTHS)?i:0; }
+function MO(){ return state.months[mesAtual()]; }
+
+/* ═══════════════════ PARSE / FORMATO ═══════════════════ */
+function parseNum(s){
+  if(s===''||s===null||s===undefined) return '';
+  const n=Number(String(s).replace(/\s/g,'').replace(',','.'));
+  return isNaN(n)?'':n;
+}
+function parseMoney(s){
+  if(s===''||s===null||s===undefined) return '';
+  let t=String(s).replace(/[R$\s]/g,'');
+  if(t.indexOf(',')>-1){ t=t.replace(/\./g,'').replace(',','.'); }
+  const n=Number(t);
+  return isNaN(n)?'':n;
+}
+function fmtMoney(n){
+  if(n===''||n===null||n===undefined||isNaN(n)) return '—';
+  if(Object.is(n,-0)||Math.abs(n)<0.005) n=0;
+  return 'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtNum(n,d){
+  if(n===''||n===null||n===undefined||isNaN(n)) return '—';
+  return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:(d||0),maximumFractionDigits:(d||0)});
+}
+function fmtPct(p){
+  if(p===null||p===undefined||p==='') return '—';
+  return (p*100).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2})+'%';
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function dias(a,b){ // diferença em dias entre duas datas yyyy-mm-dd
+  if(!a||!b) return '';
+  const d1=new Date(a+'T00:00:00'), d2=new Date(b+'T00:00:00');
+  if(isNaN(d1)||isNaN(d2)) return '';
+  return Math.round((d2-d1)/86400000);
+}
+function horas(d1,h1,d2,h2){ // diferença em horas entre data+hora
+  if(!d1||!d2||!h1||!h2) return '';
+  const a=new Date(d1+'T'+h1+':00'), b=new Date(d2+'T'+h2+':00');
+  if(isNaN(a)||isNaN(b)) return '';
+  return (b-a)/3600000;
+}
+function round2(n){ return Math.round((n+Number.EPSILON)*100)/100; }
+
+/* ═══════════════════ CÁLCULO DOS INDICADORES ═══════════════════ */
+
+/* Indicador 1 (pré) — execução da manutenção predial preventiva.
+   Planilha: qtde executados = soma dos CONT.SE("EXECUTADO") de TODOS os relatórios
+   do mês; pontuação = SE(qtde/total>=70%;100; SE(>=50%;90; 80)).
+   O total é o número de itens dos relatórios vigentes no período (a planilha o traz
+   fixo em cada aba; aqui ele é contado, o que corrige as abas copiadas).            */
+function ind1(){
+  const rel=MO().pre.rel, ativos=relatoriosDoMes(mesAtual());
+  let ex=0, tot=0, det=[];
+  ativos.forEach(k=>{
+    let e=0, t=0;
+    RELATORIOS[k].itens.forEach((it,i)=>{ if(!it.n) return; t++; if(rel[k].chk[i]==='EXECUTADO') e++; });
+    ex+=e; tot+=t; det.push({k, ex:e, tot:t});
+  });
+  const r=tot?ex/tot:0;
+  return {ex, tot, det, ativos, pct:r, pts:(r>=0.70?100:(r>=0.50?90:80))};
+}
+
+/* Quantos itens ainda estão sem situação atribuída nos relatórios do mês */
+function relPendentes(){
+  const rel=MO().pre.rel, out=[];
+  relatoriosDoMes(mesAtual()).forEach(k=>{
+    const faltam=[];
+    RELATORIOS[k].itens.forEach((it,i)=>{ if(it.n && !rel[k].chk[i]) faltam.push(it.n); });
+    if(faltam.length) out.push({k, faltam});
+  });
+  return out;
+}
+
+/* Indicador 2 (pré) — ordens de execução de serviço emitidas.
+   Grau por prioridade e tempo de atendimento; média PONDERADA
+   (URGENTE 5 · ALTA 3 · MÉDIA 2 · BAIXA 1); sem lançamentos = 100.                   */
+const PESO_OS={'URGENTE':5,'ALTA':3,'MÉDIA':2,'BAIXA':1};
+function grauOS(r){
+  const pr=r.pr;
+  if(pr==='URGENTE'){
+    const h=horas(r.dp,r.hp,r.dc,r.hc); if(h==='') return '';
+    return h<=3?'GRAU 1':(h<=12?'GRAU 2':(h<=24?'GRAU 3':'GRAU 4'));
+  }
+  const d=dias(r.dp,r.dc); if(d==='') return '';
+  if(pr==='ALTA')  return d===3?'GRAU 1':(d===4?'GRAU 2':(d===5?'GRAU 3':(d>5?'GRAU 4':'')));
+  if(pr==='MÉDIA') return d>=7 ? (d<=8?'GRAU 1':(d<=11?'GRAU 2':(d<=16?'GRAU 3':'GRAU 4'))) : '';
+  if(pr==='BAIXA') return d>=15? (d<=19?'GRAU 1':(d<=24?'GRAU 2':(d<=34?'GRAU 3':'GRAU 4'))) : '';
+  return '';
+}
+function ptsGrau(g){
+  if(g==='GRAU 1') return 98;
+  if(g==='GRAU 2') return 95;
+  if(g==='GRAU 3') return 90;
+  if(g==='GRAU 4') return 80;
+  return 100;
+}
+function ind2pre(){
+  const rows=MO().pre.os.map(r=>{
+    const g=grauOS(r);
+    const p=(String(r.n||'').trim()==='')?'':ptsGrau(g);
+    return {g,p,peso:(PESO_OS[r.pr]||0)};
+  });
+  let num=0, den=0;
+  rows.forEach(r=>{ if(r.p!==''){ num+=r.peso*r.p; den+=r.peso; } });
+  return {rows, pts:(den>0?num/den:100)};
+}
+
+/* Indicador 2 (com aprovação) — cumprimento do prazo do Cronograma Físico-Financeiro.
+   Atraso = máx(0; conclusão − término previsto); média ARITMÉTICA das pontuações.     */
+function avalAtraso(a){
+  if(a==='') return '';
+  if(a===0) return 'NO PRAZO';
+  return a<=3?'GRAU 1':(a<=4?'GRAU 2':(a<=5?'GRAU 3':'GRAU 4'));
+}
+function ind2apr(){
+  const rows=MO().apr.os.map(r=>{
+    const temOS=String(r.n||'').trim()!=='';
+    let atraso='';
+    if(temOS && r.dp && r.dc){ const d=dias(r.dp,r.dc); atraso=(d==='')?'':Math.max(0,d); }
+    const av=avalAtraso(atraso);
+    const p=(!temOS||av==='')?'':ptsGrau(av==='NO PRAZO'?'':av);
+    return {atraso, av, p};
+  });
+  const vals=rows.map(r=>r.p).filter(v=>v!=='');
+  return {rows, pts:(vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:100)};
+}
+
+/* Indicador 3 (nas duas abas) — solicitações formais não respondidas no prazo.
+   Média PONDERADA (ALTA 4 · MÉDIA 2 · BAIXA 1); sem lançamentos = 100.               */
+const PESO_SOL={'ALTA':4,'MÉDIA':2,'BAIXA':1};
+function ptsSol(r){
+  if(!r.de||!r.dc||!r.pr) return '';
+  const d=dias(r.de,r.dc); if(d==='') return '';
+  if(r.pr==='ALTA')  return d<=1?100:(d===2?98:(d<=3?95:(d<=4?90:80)));
+  if(r.pr==='MÉDIA') return d<=4?100:(d<=6?98:(d<=9?95:(d<=14?90:80)));
+  if(r.pr==='BAIXA') return d<=9?100:(d<=14?98:(d<=19?95:(d<=29?90:80)));
+  return '';
+}
+function ind3(aba){
+  const rows=(MO()[aba].sol).map(r=>({p:ptsSol(r), peso:(PESO_SOL[r.pr]||0), d:dias(r.de,r.dc)}));
+  let num=0, den=0;
+  rows.forEach(r=>{ if(r.p!==''){ num+=r.peso*r.p; den+=r.peso; } });
+  return {rows, pts:(den>0?num/den:100)};
+}
+
+/* Indicador 4 (pré) — ausência de registro da necessidade de manutenção corretiva.
+   Planilha: SE(ocorrências<=5;100; SE(<=10;90; 80))                                   */
+function ind4pre(){
+  const q=parseNum(MO().pre.ocorNaoReg); const n=(q===''?0:q);
+  return {q:n, pts:(n<=5?100:(n<=10?90:80))};
+}
+
+/* Escala 0/1/2/3 usada nos indicadores 5, 6 e 7:
+   SE(q=0;100; SE(q=1;98; SE(q<=2;95; SE(q<=3;90; 80))))                               */
+function pts0123(v){
+  const q=parseNum(v); const n=(q===''?0:q);
+  return {q:n, pts:(n===0?100:(n===1?98:(n<=2?95:(n<=3?90:80))))};
+}
+
+/* Média aritmética entre os indicadores e faixa de glosa */
+function fatorGlosa(media){ return media>=95?1.00:(media>=90?0.98:0.95); }
+function mediaPre(){
+  const v=[ind1().pts, ind2pre().pts, ind3('pre').pts, ind4pre().pts,
+            pts0123(MO().pre.preench).pts, pts0123(MO().pre.osNaoAtend).pts, pts0123(MO().pre.solNaoAtend).pts];
+  return v.reduce((a,b)=>a+b,0)/v.length;
+}
+function mediaApr(){
+  // Indicadores 1 e 4 = NÃO SE APLICA (a planilha os deixa fora da média)
+  const v=[ind2apr().pts, ind3('apr').pts,
+           pts0123(MO().apr.preench).pts, pts0123(MO().apr.osNaoAtend).pts, pts0123(MO().apr.solNaoAtend).pts];
+  return v.reduce((a,b)=>a+b,0)/v.length;
+}
+
+/* ═══════════════════ CÁLCULO FINANCEIRO ═══════════════════ */
+/* Custo total mensal = ARRED((G − G×D) + B×(G − G×D); 2)
+   G = mensal gasto · D = desconto SINAPI · B = BDI                                    */
+function custoSinapiBdi(gasto, desc, bdi){
+  if(gasto==='') return '';
+  const base=gasto-(gasto*desc);
+  return round2(base+(bdi*base));
+}
+function cargoCalc(c){
+  const qtd=parseNum(c.qtd), vu=parseMoney(c.vlrUnit), sem=parseNum(c.semCob);
+  const hrs=(qtd==='')?'':qtd*HORAS_POR_POSTO;
+  const mensal=(qtd===''||vu==='')?'':qtd*vu;
+  const desc=(mensal===''||hrs===''||hrs===0||sem==='')?0:(mensal/hrs)*sem;
+  const total=(mensal==='')?'':mensal-desc;
+  return {qtd,vu,sem,hrs,mensal,desc,total};
+}
+function calcPre(){
+  const pre=MO().pre;
+  const cs=pre.cargos.map(cargoCalc);
+  const somaQtd=cs.reduce((a,c)=>a+(c.qtd===''?0:c.qtd),0);
+  const somaHrs=cs.reduce((a,c)=>a+(c.hrs===''?0:c.hrs),0);
+  const somaDesc=cs.reduce((a,c)=>a+c.desc,0);
+  const somaTotal=cs.reduce((a,c)=>a+(c.total===''?0:c.total),0);
+  const d=parseNum(pre.diasTrab), diasN=(d===''?0:d);
+  const maoObra=somaTotal*(diasN/30);
+  const matG=parseMoney(pre.matGasto), preG=parseMoney(pre.preGasto);
+  const matTot=custoSinapiBdi(matG,MAT_SINAPI,MAT_BDI);
+  const preTot=custoSinapiBdi(preG,PRE_SINAPI,PRE_BDI);
+  const gasto=maoObra+(matTot===''?0:matTot)+(preTot===''?0:preTot);
+  // creche
+  const cUnit=parseMoney(pre.crecheUnit), cDep=parseMoney(pre.crecheDep), cAp=parseNum(pre.crecheAprov);
+  const retido=(cUnit==='')?0:somaQtd*cUnit;
+  const totalReemb=(cAp===''||cDep==='')?0:cAp*cDep;
+  const saldo=retido-totalReemb;
+  const media=mediaPre(), fator=fatorGlosa(media);
+  const aprovado=gasto*fator+totalReemb;
+  return {cs,somaQtd,somaHrs,somaDesc,somaTotal,maoObra,matG,preG,matTot,preTot,gasto,
+          retido,totalReemb,saldo,media,fator,aprovado,diasN};
+}
+function calcApr(){
+  const apr=MO().apr;
+  const gasto=apr.ordens.reduce((a,o)=>{ const v=parseMoney(o.vlrServ); return a+(v===''?0:v); },0);
+  const total=custoSinapiBdi(gasto===0?'':gasto,APR_SINAPI,APR_BDI);
+  const media=mediaApr(), fator=fatorGlosa(media);
+  return {gasto, total:(total===''?0:total), media, fator};
+}
+
+/* ═══════════════════ RENDER ═══════════════════ */
+function renderTabs(){
+  const bar=document.getElementById('tabbar'); bar.innerHTML='';
+  ABAS.forEach(a=>{
+    const b=document.createElement('button');
+    b.className='tab-btn'+(currentTab===a.id?' active':'');
+    b.innerHTML='<b>'+esc(a.t)+'</b><small>'+esc(a.sub)+'</small>';
+    b.onclick=()=>{ currentTab=a.id; render(); };
+    bar.appendChild(b);
+  });
+}
+function renderSelPeriodo(){
+  const sel=document.getElementById('selPeriodo'); if(!sel) return;
+  let h='';
+  for(let i=0;i<NUM_MONTHS;i++){
+    const m=state.months[i];
+    const ass=(m.pre.carimbo&&m.apr.carimbo)?' ✓✓':((m.pre.carimbo||m.apr.carimbo)?' ✓':'');
+    h+='<option value="'+i+'"'+(i===mesAtual()?' selected':'')+'>'+esc(periodoDe(i))+ass+'</option>';
+  }
+  sel.innerHTML=h;
+}
+function setPeriodo(v){ state.periodoAtual=Number(v); persist(); render(); }
+
+function renderHeader(){
+  const mo=MO(), aba=ABAS.find(a=>a.id===currentTab);
+  const set=(id,val,sempre)=>{ const el=document.getElementById(id); if(!el) return; el.value=val; el.disabled=!sempre&&state.locked; };
+  set('hdContrato',mo.hdr.contrato); set('hdLote',mo.hdr.lote);
+  set('hdUnidades',mo.hdr.unidades); set('hdContratada',mo.hdr.contratada);
+  set('hdFiscalOp',mo.hdr.fiscalOp,true); set('hdFiscalAdm',mo.hdr.fiscalAdm,true);
+  const p=document.getElementById('hdPeriodo'); if(p) p.value=periodoDe(mesAtual());
+  const n=document.getElementById('hdNatureza'); if(n) n.value=aba.t;
+  const s=document.getElementById('hdSub'); if(s) s.textContent=aba.t;
+}
+function setHdr(k,v){ MO().hdr[k]=v; persist(); }
+
+function render(){
+  renderTabs(); renderSelPeriodo(); renderHeader();
+  document.getElementById('tabInfo').textContent=periodoDe(mesAtual());
+  document.getElementById('content').innerHTML=(currentTab==='pre')?preHTML():aprHTML();
+  applyLockUI();
+}
+
+/* ── helpers de marcação ── */
+function secT(t,pts){ return '<div class="sec-title"><span>'+t+'</span>'+(pts!==undefined?'<span class="pts">Pontuação: '+fmtNum(pts,2)+'</span>':'')+'</div>'; }
+function meta(pairs){
+  let h='<div class="ind-meta">';
+  pairs.forEach(p=>{ h+='<div class="k">'+esc(p[0])+'</div><div class="v">'+esc(p[1])+'</div>'; });
+  return h+'</div>';
+}
+function selOpts(opts,val){
+  let h='<option value=""></option>';
+  opts.forEach(o=>{ h+='<option value="'+esc(o)+'"'+(String(val)===o?' selected':'')+'>'+esc(o)+'</option>'; });
+  return h;
+}
+function naBox(t){ return '<div class="na-box">'+esc(t)+'</div>'; }
+
+/* ════════════════ ABA 1 — PRÉ-APROVADO ════════════════ */
+function preHTML(){
+  const pre=MO().pre, lk=state.locked?'disabled':'', c=calcPre();
+  const i1=ind1(), i2=ind2pre(), i3=ind3('pre'), i4=ind4pre();
+  const i5=pts0123(pre.preench), i6=pts0123(pre.osNaoAtend), i7=pts0123(pre.solNaoAtend);
+  let h='';
+  h+='<div class="instrucao">Preencha primeiro os <b>relatórios de manutenção predial preventiva e corretiva</b> do período '+
+     '(a planilha traz um relatório por aba, antes do IMR) e só depois o IMR. '+
+     'Os relatórios exigidos variam com o mês: o <b>mensal</b> em todos, o <b>bimestral</b> a cada 2 meses, o '+
+     '<b>trimestral</b> a cada 3, o <b>semestral</b> a cada 6 e o <b>anual</b> em Janeiro/2027. '+
+     'O <b>Indicador 1</b> do IMR é calculado a partir da coluna “Situação” de todos os relatórios do período. '+
+     'Graus, pontuações, descontos e valores são calculados.'+
+     (state.locked?' <b>Com o formulário travado</b> seguem editáveis apenas os campos de preenchimento do mês.':'')+'</div>';
+
+  /* ── RELATÓRIOS (vêm antes do IMR) ── */
+  h+=relatoriosHTML();
+
+  /* ── IMR ── */
+  h+='<div class="sec-title" style="background:#0d1f3c;margin-top:16px"><span>INSTRUMENTO DE MEDIÇÃO DE RESULTADO — SERVIÇOS EVENTUAIS PRÉ-APROVADOS — '+esc(periodoDe(mesAtual()))+'</span></div>';
+
+  /* ── INDICADOR 1 ── */
+  h+=secT('INDICADOR N° 1 — EXECUÇÃO DA MANUTENÇÃO PREDIAL PREVENTIVA', i1.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_PREV],['Faixa de ajuste da pontuação',T_FAIXA_PREV]]);
+  h+='<table class="tbl"><thead><tr><th>Relatório do período</th><th style="width:110px">Itens</th>'+
+     '<th style="width:110px">Executados</th><th style="width:90px">%</th></tr></thead><tbody>';
+  i1.det.forEach(x=>{
+    h+='<tr><td class="l">Relatório '+esc(RELATORIOS[x.k].rotulo)+' de Manutenção Predial Preventiva e Corretiva</td>'+
+       '<td>'+fmtNum(x.tot,0)+'</td><td class="calc">'+fmtNum(x.ex,0)+'</td>'+
+       '<td class="calc">'+fmtPct(x.tot?x.ex/x.tot:0)+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td style="text-align:right">Quantidade de serviços executados</td>'+
+     '<td>'+fmtNum(i1.tot,0)+'</td><td>'+fmtNum(i1.ex,0)+'</td><td>'+fmtPct(i1.pct)+'</td></tr></tfoot></table>';
+
+  /* ── INDICADOR 2 ── */
+  h+=secT('INDICADOR N° 2 — ORDENS DE EXECUÇÃO DE SERVIÇO EMITIDAS', i2.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_PREV]]);
+  h+='<table class="tbl"><thead><tr>'+
+     '<th style="width:85px">N° DE ORDEM</th><th style="width:95px">DATA DO PEDIDO</th><th style="width:70px">HORA DO PEDIDO</th>'+
+     '<th style="width:105px">DATA DA CONCLUSÃO DO TRABALHO</th><th style="width:70px">HORA DA CONCLUSÃO</th>'+
+     '<th style="width:85px">PRIORIDADE</th><th style="width:95px">AVALIAÇÃO DO SERVIÇO</th><th style="width:70px">PONTUAÇÃO</th></tr></thead><tbody>';
+  pre.os.forEach((r,i)=>{
+    const rr=i2.rows[i];
+    h+='<tr>'+
+      '<td><input '+lk+' value="'+esc(r.n)+'" oninput="setOS(\'pre\','+i+',\'n\',this.value)"></td>'+
+      '<td><input type="date" '+lk+' value="'+esc(r.dp)+'" oninput="setOS(\'pre\','+i+',\'dp\',this.value)"></td>'+
+      '<td><input type="time" '+lk+' value="'+esc(r.hp)+'" oninput="setOS(\'pre\','+i+',\'hp\',this.value)"></td>'+
+      '<td><input type="date" '+lk+' value="'+esc(r.dc)+'" oninput="setOS(\'pre\','+i+',\'dc\',this.value)"></td>'+
+      '<td><input type="time" '+lk+' value="'+esc(r.hc)+'" oninput="setOS(\'pre\','+i+',\'hc\',this.value)"></td>'+
+      '<td><select '+lk+' onchange="setOS(\'pre\','+i+',\'pr\',this.value)">'+selOpts(['URGENTE','ALTA','MÉDIA','BAIXA'],r.pr)+'</select></td>'+
+      '<td class="calc'+(rr.g&&rr.g!=='GRAU 1'&&rr.g!==''?' bad':'')+'">'+esc(rr.g||'—')+'</td>'+
+      '<td class="calc">'+(rr.p===''?'—':fmtNum(rr.p,0))+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td colspan="6" style="text-align:right">Média Ponderada (URGENTE 5 · ALTA 3 · MÉDIA 2 · BAIXA 1)</td>'+
+     '<td colspan="2">'+fmtNum(i2.pts,2)+'</td></tr></tfoot></table>';
+
+  /* ── INDICADOR 3 ── */
+  h+=secT('INDICADOR N° 3 — SOLICITAÇÕES FORMAIS À CONTRATADA NÃO RESPONDIDAS NO PRAZO', i3.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_SOL],['Finalidade',T_FIM_SOL]]);
+  h+=solTable('pre',pre.sol,i3,lk);
+
+  /* ── INDICADOR 4 ── */
+  h+=secT('INDICADOR N° 4 — AUSÊNCIA DE REGISTRO DA NECESSIDADE DE MANUTENÇÃO CORRETIVA', i4.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_CORR],['Meta a cumprir',T_META_CORR]]);
+  h+=contaTable('OCORRÊNCIAS NÃO REGISTRADAS',pre.ocorNaoReg,'ocorNaoReg','pre',i4.pts,lk,
+                'Até 5 ocorrências = 100 · até 10 = 90 · acima de 10 = 80');
+
+  /* ── INDICADOR 5 ── */
+  h+=secT('INDICADOR N° 5 — PREENCHIMENTO INCOMPLETO DE DOCUMENTAÇÃO', i5.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_DOC],['Meta a cumprir',T_META_DOC]]);
+  h+=contaTable('OCORRÊNCIAS DE PREENCHIMENTOS INCORRETOS',pre.preench,'preench','pre',i5.pts,lk,
+                '0 = 100 · 1 = 98 · até 2 = 95 · até 3 = 90 · acima de 3 = 80');
+
+  /* ── INDICADOR 6 ── */
+  h+=secT('INDICADOR N° 6 — ORDENS DE SERVIÇO NÃO ATENDIDAS', i6.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_OS],['Meta a cumprir',T_META_OS]]);
+  h+=contaTable('QUANTIDADE DE ORDENS DE SERVIÇO NÃO ATENDIDAS',pre.osNaoAtend,'osNaoAtend','pre',i6.pts,lk,
+                '0 = 100 · 1 = 98 · até 2 = 95 · até 3 = 90 · acima de 3 = 80');
+
+  /* ── INDICADOR 7 ── */
+  h+=secT('INDICADOR N° 7 — SOLICITAÇÕES FORMAIS À CONTRATADA NÃO ATENDIDAS', i7.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_SOLNA],['Meta a cumprir',T_META_SOLNA]]);
+  h+=contaTable('QUANTIDADE DE SOLICITAÇÕES FORMAIS NÃO ATENDIDAS OU ATENDIDAS FORA DO PRAZO',
+                pre.solNaoAtend,'solNaoAtend','pre',i7.pts,lk,
+                '0 = 100 · 1 = 98 · até 2 = 95 · até 3 = 90 · acima de 3 = 80');
+
+  /* ── MÉDIA E GLOSA ── */
+  h+=mediaBox(c.media,c.fator,7);
+
+  /* ── MÃO DE OBRA ── */
+  h+=secT('CUSTOS COM MÃO DE OBRA');
+  h+='<table class="tbl"><thead><tr>'+
+     '<th style="width:40px">LOTE</th><th style="width:60px">CATSER</th><th>CATEGORIA / CARGO</th>'+
+     '<th style="width:45px">QTD</th><th style="width:75px">HORAS CONTRATADAS</th><th style="width:85px">SEM COBERTURA (Horas)</th>'+
+     '<th style="width:95px">VALOR DO DESCONTO</th><th style="width:105px">Valor Mensal contratado por posto</th>'+
+     '<th style="width:110px">Valor Mensal Total com desconto</th></tr></thead><tbody>';
+  pre.cargos.forEach((cg,i)=>{
+    const cc=c.cs[i];
+    h+='<tr>'+
+      '<td>'+esc(MO().hdr.lote.replace(/\D/g,''))+'</td>'+
+      '<td><input '+lk+' value="'+esc(cg.catser)+'" oninput="setCargo('+i+',\'catser\',this.value)"></td>'+
+      '<td class="l"><input '+lk+' value="'+esc(cg.cargo)+'" oninput="setCargo('+i+',\'cargo\',this.value)"></td>'+
+      '<td><input '+lk+' value="'+esc(cg.qtd)+'" oninput="setCargo('+i+',\'qtd\',this.value)"></td>'+
+      '<td class="calc">'+fmtNum(cc.hrs,0)+'</td>'+
+      '<td><input value="'+esc(cg.semCob)+'" oninput="setCargo('+i+',\'semCob\',this.value)"></td>'+
+      '<td class="calc'+(cc.desc>0?' bad':'')+'">'+fmtMoney(cc.desc)+'</td>'+
+      '<td><input class="money" '+lk+' value="'+esc(cg.vlrUnit)+'" oninput="setCargo('+i+',\'vlrUnit\',this.value)"></td>'+
+      '<td class="calc">'+fmtMoney(cc.total)+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td colspan="3" style="text-align:right">TOTAIS</td><td>'+fmtNum(c.somaQtd,0)+'</td>'+
+     '<td>'+fmtNum(c.somaHrs,0)+'</td><td>—</td><td>'+fmtMoney(c.somaDesc)+'</td><td>—</td>'+
+     '<td>'+fmtMoney(c.somaTotal)+'</td></tr></tfoot></table>';
+  h+='<table class="tbl" style="margin-top:4px"><tbody><tr>'+
+     '<td class="l" style="width:60%;background:#eef2f9;font-weight:bold;color:#1f3864">Dias trabalhados no mês '+
+     '<small>(o total da mão de obra é proporcional: total ÷ 30 × dias)</small></td>'+
+     '<td style="width:90px"><input '+'value="'+esc(pre.diasTrab)+'" oninput="setPre(\'diasTrab\',this.value)"></td>'+
+     '<td class="calc">Mão de obra do mês: '+fmtMoney(c.maoObra)+'</td></tr></tbody></table>';
+
+  /* ── MATERIAL E PRÉ-APROVADO ── */
+  h+=secT('MATERIAL DE REPOSIÇÃO E SERVIÇOS EVENTUAIS PRÉ-APROVADOS');
+  h+='<table class="tbl"><thead><tr><th>Serviço</th><th style="width:120px">Custo Mensal Contratado + SINAPI + BDI</th>'+
+     '<th style="width:105px">Mensal Gasto</th><th style="width:85px">Desconto SINAPI (D)</th><th style="width:70px">BDI (B)</th>'+
+     '<th style="width:115px">Custo Total Mensal (CF)</th><th style="width:120px">Situação</th></tr></thead><tbody>';
+  h+=linhaCusto('Custo com Materiais de Reposição',MAT_CONTRATADO,pre.matGasto,'matGasto',MAT_SINAPI,MAT_BDI,c.matTot,lk);
+  h+=linhaCusto('Serviços Eventuais de Manutenção — Pré-Aprovado',PRE_CONTRATADO,pre.preGasto,'preGasto',PRE_SINAPI,PRE_BDI,c.preTot,lk);
+  h+='</tbody></table>';
+
+  /* ── RESUMO ── */
+  h+='<div class="res-wrap"><table class="res-tbl"><tbody>';
+  h+='<tr><td class="lbl">Valor Contratado Mensal</td><td class="val">'+fmtMoney(VLR_CONTRATADO_MENSAL)+'</td></tr>';
+  h+='<tr><td class="lbl">Valor gasto com mão de obra + Material de reposição + Pré aprovado</td><td class="val">'+fmtMoney(c.gasto)+'</td></tr>';
+  h+='<tr><td class="lbl">Percentual de liberação (faixa de pontuação média)</td><td class="val">'+fmtPct(c.fator)+'</td></tr>';
+  h+='<tr><td class="lbl big">Valor aprovado para pagamento gasto Material + Pré aprovado</td><td class="val big">'+fmtMoney(c.aprovado)+'</td></tr>';
+  h+='</tbody></table></div>';
+
+  /* ── CRECHE ── */
+  h+='<div class="creche-wrap"><div class="creche-hdr">REEMBOLSO CRECHE</div><table class="creche-table"><tbody>';
+  h+='<tr><td class="lbl">Valor Unitário <small>(estimado retido por colaborador/mês)</small></td>'+
+     '<td class="val"><input '+lk+' value="'+esc(pre.crecheUnit)+'" oninput="setPre(\'crecheUnit\',this.value)"></td></tr>';
+  h+='<tr><td class="lbl">Valor Reembolso Creche Retido <small>(unitário × '+fmtNum(c.somaQtd,0)+' colaboradores)</small></td>'+
+     '<td class="res">'+fmtMoney(c.retido)+'</td></tr>';
+  h+='<tr><td class="lbl">Reembolsos aprovados</td>'+
+     '<td class="val"><input value="'+esc(pre.crecheAprov)+'" oninput="setPre(\'crecheAprov\',this.value)"></td></tr>';
+  h+='<tr><td class="lbl">Valor Reembolso <small>(por dependente)</small></td>'+
+     '<td class="val"><input '+lk+' value="'+esc(pre.crecheDep)+'" oninput="setPre(\'crecheDep\',this.value)"></td></tr>';
+  h+='<tr><td class="lbl">Valor total dos Reembolsos</td><td class="res">'+fmtMoney(c.totalReemb)+'</td></tr>';
+  h+='<tr><td class="lbl">Saldo de Reembolso</td><td class="'+(c.saldo<0?'val alert':'res')+'">'+fmtMoney(c.saldo)+'</td></tr>';
+  h+='</tbody></table>';
+  h+='<div class="creche-warn" style="'+(c.saldo<0?'display:block':'')+'">⚠ ATENÇÃO: Saldo negativo — se houver mais de uma unidade neste contrato favor somar o saldo de todas as unidades; se permanecer negativo será necessário ADITIVAR O CONTRATO PARA SUPORTAR A DESPESA!</div>';
+  h+='</div>';
+
+  h+=obsEAssinatura('pre',pre,lk);
+  return h;
+}
+
+/* ════════════════ ABA 2 — COM NECESSIDADE DE APROVAÇÃO ════════════════ */
+function aprHTML(){
+  const apr=MO().apr, lk=state.locked?'disabled':'', c=calcApr();
+  const i2=ind2apr(), i3=ind3('apr');
+  const i5=pts0123(apr.preench), i6=pts0123(apr.osNaoAtend), i7=pts0123(apr.solNaoAtend);
+  let h='';
+  h+='<div class="instrucao">Serviços eventuais que dependem de <b>aprovação do Ordenador de Despesas</b>. '+
+     'Os <b>Indicadores 1 e 4 não se aplicam</b> nesta natureza e ficam fora da média. '+
+     'No Indicador 2, o atraso é contado sobre a <b>data prevista de término do Cronograma Físico-Financeiro</b> aprovado pela Fiscalização. '+
+     'O <b>Mensal Gasto</b> é a soma da coluna “VALOR DO SERVIÇO / PARCELA” da tabela de ordens de serviço.'+
+     (state.locked?' <b>Com o formulário travado</b> seguem editáveis apenas os campos de preenchimento do mês.':'')+'</div>';
+
+  /* ── INDICADOR 1 ── */
+  h+=secT('INDICADOR N° 1');
+  h+=naBox('NÃO SE APLICA');
+
+  /* ── INDICADOR 2 ── */
+  h+=secT('INDICADOR N° 2 — CUMPRIMENTO DO PRAZO DE EXECUÇÃO DOS SERVIÇOS EVENTUAIS', i2.pts);
+  h+=meta([['Indicador',T_CRONO],['Instrumentos de medição',T_INSTR_CRONO]]);
+  h+='<table class="tbl"><thead><tr>'+
+     '<th style="width:110px">N° DA ORDEM DE SERVIÇO</th><th style="width:110px">DATA DE INÍCIO DO CRONOGRAMA</th>'+
+     '<th style="width:115px">DATA PREVISTA PARA TÉRMINO DO CRONOGRAMA</th><th style="width:110px">DATA DA CONCLUSÃO DO SERVIÇO</th>'+
+     '<th style="width:75px">DIAS DE ATRASO</th><th style="width:105px">AVALIAÇÃO DO SERVIÇO</th>'+
+     '<th style="width:70px">PONTUAÇÃO</th></tr></thead><tbody>';
+  apr.os.forEach((r,i)=>{
+    const rr=i2.rows[i];
+    h+='<tr>'+
+      '<td><input '+lk+' value="'+esc(r.n)+'" oninput="setOS(\'apr\','+i+',\'n\',this.value)"></td>'+
+      '<td><input type="date" '+lk+' value="'+esc(r.di)+'" oninput="setOS(\'apr\','+i+',\'di\',this.value)"></td>'+
+      '<td><input type="date" '+lk+' value="'+esc(r.dp)+'" oninput="setOS(\'apr\','+i+',\'dp\',this.value)"></td>'+
+      '<td><input type="date" '+lk+' value="'+esc(r.dc)+'" oninput="setOS(\'apr\','+i+',\'dc\',this.value)"></td>'+
+      '<td class="calc'+(rr.atraso>0?' bad':'')+'">'+(rr.atraso===''?'—':fmtNum(rr.atraso,0))+'</td>'+
+      '<td class="calc'+(rr.av&&rr.av!=='NO PRAZO'?' bad':'')+'">'+esc(rr.av||'—')+'</td>'+
+      '<td class="calc">'+(rr.p===''?'—':fmtNum(rr.p,0))+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td colspan="5" style="text-align:right">Média Aritmética</td>'+
+     '<td colspan="2">'+fmtNum(i2.pts,2)+'</td></tr></tfoot></table>';
+
+  /* ── INDICADOR 3 ── */
+  h+=secT('INDICADOR N° 3 — SOLICITAÇÕES FORMAIS À CONTRATADA NÃO RESPONDIDAS NO PRAZO', i3.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_SOL],['Finalidade',T_FIM_SOL]]);
+  h+=solTable('apr',apr.sol,i3,lk);
+
+  /* ── INDICADOR 4 ── */
+  h+=secT('INDICADOR N° 4');
+  h+=naBox('NÃO SE APLICA');
+
+  /* ── INDICADOR 5 ── */
+  h+=secT('INDICADOR N° 5 — PREENCHIMENTO INCOMPLETO DE DOCUMENTAÇÃO', i5.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_DOC],['Meta a cumprir',T_META_DOC]]);
+  h+=contaTable('OCORRÊNCIAS DE PREENCHIMENTOS INCORRETOS',apr.preench,'preench','apr',i5.pts,lk,
+                '0 = 100 · 1 = 98 · até 2 = 95 · até 3 = 90 · acima de 3 = 80');
+
+  /* ── INDICADOR 6 ── */
+  h+=secT('INDICADOR N° 6 — ORDENS DE SERVIÇO NÃO ATENDIDAS', i6.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_OS],['Meta a cumprir',T_META_OS]]);
+  h+=contaTable('QUANTIDADE DE ORDENS DE SERVIÇO NÃO ATENDIDAS',apr.osNaoAtend,'osNaoAtend','apr',i6.pts,lk,
+                '0 = 100 · 1 = 98 · até 2 = 95 · até 3 = 90 · acima de 3 = 80');
+
+  /* ── INDICADOR 7 ── */
+  h+=secT('INDICADOR N° 7 — SOLICITAÇÕES FORMAIS À CONTRATADA NÃO ATENDIDAS', i7.pts);
+  h+=meta([['Instrumentos de medição',T_INSTR_SOLNA],['Meta a cumprir',T_META_SOLNA]]);
+  h+=contaTable('QUANTIDADE DE SOLICITAÇÕES FORMAIS NÃO ATENDIDAS OU ATENDIDAS FORA DO PRAZO',
+                apr.solNaoAtend,'solNaoAtend','apr',i7.pts,lk,
+                '0 = 100 · 1 = 98 · até 2 = 95 · até 3 = 90 · acima de 3 = 80');
+
+  /* ── MÉDIA E GLOSA ── */
+  h+=mediaBox(c.media,c.fator,5);
+
+  /* ── SERVIÇO ── */
+  h+=secT('SERVIÇOS EVENTUAIS COM NECESSIDADE DE APROVAÇÃO PELO ORDENADOR');
+  h+='<table class="tbl"><thead><tr><th>Serviço</th><th style="width:120px">Custo Mensal Contratado + SINAPI + BDI</th>'+
+     '<th style="width:105px">Mensal Gasto</th><th style="width:85px">Desconto SINAPI (D)</th><th style="width:70px">BDI (B)</th>'+
+     '<th style="width:115px">Custo Total Mensal (CF)</th><th style="width:120px">Situação</th></tr></thead><tbody>';
+  const ultra=(APR_CONTRATADO<c.total);
+  h+='<tr><td class="l">Com Necessidade de Aprovação pelo Ordenador</td>'+
+     '<td class="calc">'+fmtMoney(APR_CONTRATADO)+'</td>'+
+     '<td class="calc">'+fmtMoney(c.gasto)+'</td>'+
+     '<td>'+fmtPct(APR_SINAPI)+'</td><td>'+fmtPct(APR_BDI)+'</td>'+
+     '<td class="calc">'+fmtMoney(c.total)+'</td>'+
+     '<td class="calc'+(ultra?' bad':'')+'">'+(ultra?'Ultrapassou valor mensal':'OK')+'</td></tr>';
+  h+='</tbody></table>';
+
+  /* ── TABELA DE ORDENS DE SERVIÇO ── */
+  h+='<table class="tbl" style="margin-top:6px"><thead><tr>'+
+     '<th style="width:90px">ORDEM DE SERVIÇO</th><th>DESCRIÇÃO</th><th style="width:90px">N° DO EMPENHO</th>'+
+     '<th style="width:105px">VALOR DO EMPENHO</th><th style="width:110px">VALOR DO SERVIÇO / PARCELA</th>'+
+     '<th style="width:85px">PARCELA/MEDIÇÃO</th><th style="width:105px">SALDO DE EMPENHO</th></tr></thead><tbody>';
+  apr.ordens.forEach((o,i)=>{
+    h+='<tr>'+
+      '<td><input value="'+esc(o.os)+'" oninput="setOrdem('+i+',\'os\',this.value)"></td>'+
+      '<td class="l"><input value="'+esc(o.desc)+'" oninput="setOrdem('+i+',\'desc\',this.value)"></td>'+
+      '<td><input value="'+esc(o.emp)+'" oninput="setOrdem('+i+',\'emp\',this.value)"></td>'+
+      '<td><input class="money" value="'+esc(o.vlrEmp)+'" oninput="setOrdem('+i+',\'vlrEmp\',this.value)"></td>'+
+      '<td><input class="money" value="'+esc(o.vlrServ)+'" oninput="setOrdem('+i+',\'vlrServ\',this.value)"></td>'+
+      '<td><input value="'+esc(o.parcela)+'" oninput="setOrdem('+i+',\'parcela\',this.value)"></td>'+
+      '<td><input class="money" value="'+esc(o.saldo)+'" oninput="setOrdem('+i+',\'saldo\',this.value)"></td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td colspan="4" style="text-align:right">TOTAL (Mensal Gasto)</td>'+
+     '<td>'+fmtMoney(c.gasto)+'</td><td colspan="2">—</td></tr></tfoot></table>';
+
+  h+='<div class="res-wrap"><table class="res-tbl"><tbody>';
+  h+='<tr><td class="lbl big">Valor aprovado para pagamento com necessidade de aprovação</td>'+
+     '<td class="val big">'+fmtMoney(c.total)+'</td></tr>';
+  h+='</tbody></table><div class="faixa-txt">Conforme a planilha de origem, o valor aprovado nesta natureza é o <b>Custo Total Mensal (CF)</b> — a faixa de glosa acima é apurada e registrada, mas não é aplicada a este valor.</div></div>';
+
+  h+=obsEAssinatura('apr',apr,lk);
+  return h;
+}
+
+/* ════════════ RELATÓRIOS DE MANUTENÇÃO PREVENTIVA (aba pré-aprovado) ════════════
+   Reproduzem as abas "Relatório Mensal / Bimestral / Trimestral / Semestral / Anual"
+   da planilha: identificação, equipe, checklist com a coluna Situação e observações. */
+let relAberto={};
+function relEstaAberto(k){ return relAberto[k]!==false; }
+function toggleRel(k){ relAberto[k]=(relAberto[k]===false); render(); }
+function relatoriosHTML(){
+  const mo=MO(), rel=mo.pre.rel, lk=state.locked?'disabled':'';
+  const ativos=relatoriosDoMes(mesAtual()), per=periodoDe(mesAtual());
+  let h='';
+  h+='<div class="sec-title" style="background:#1b5e20"><span>RELATÓRIOS DE MANUTENÇÃO PREDIAL PREVENTIVA E CORRETIVA — '+esc(per)+'</span>'+
+     '<span class="pts">'+ativos.length+(ativos.length>1?' relatórios neste período':' relatório neste período')+'</span></div>';
+  ativos.forEach(k=>{
+    const R=RELATORIOS[k], d=rel[k];
+    let ex=0, falta=0;
+    R.itens.forEach((it,i)=>{ if(!it.n) return; if(d.chk[i]==='EXECUTADO') ex++; if(!d.chk[i]) falta++; });
+    h+='<div class="rel-wrap">';
+    h+='<div class="rel-hdr" onclick="toggleRel(\''+k+'\')">'+
+       '<span>RELATÓRIO '+esc(R.rotulo)+' DE MANUTENÇÃO PREDIAL PREVENTIVA E CORRETIVA</span>'+
+       '<span class="cnt">'+ex+'/'+itensDoRel(k)+' executados'+(falta?(' · '+falta+' sem situação'):'')+' · ▼ abrir / fechar</span></div>';
+    h+='<div class="rel-body'+(relEstaAberto(k)?' open':'')+'">';
+    /* identificação */
+    h+='<div class="rel-id">'+
+       '<div class="c"><label>CONTRATO</label><input value="'+esc(mo.hdr.contrato)+'" disabled></div>'+
+       '<div class="c"><label>LOTE</label><input value="'+esc(mo.hdr.lote)+'" disabled></div>'+
+       '<div class="c"><label>PERÍODO</label><input value="'+esc(per)+'" disabled></div>'+
+       '<div class="c"><label>DATA</label><input type="date" value="'+esc(d.data)+'" oninput="setRel(\''+k+'\',\'data\',this.value)"></div>'+
+       '<div class="c w2"><label>EDIFICAÇÕES</label><input value="'+esc(d.edif)+'" oninput="setRel(\''+k+'\',\'edif\',this.value)"></div>'+
+       '<div class="c"><label>HORÁRIO INÍCIO</label><input type="time" value="'+esc(d.hIni)+'" oninput="setRel(\''+k+'\',\'hIni\',this.value)"></div>'+
+       '<div class="c"><label>HORÁRIO TÉRMINO</label><input type="time" value="'+esc(d.hFim)+'" oninput="setRel(\''+k+'\',\'hFim\',this.value)"></div>'+
+       '</div>';
+    /* equipe */
+    h+='<div class="rel-eq"><div class="t">EQUIPE (NOME E FUNÇÃO)</div><div class="g">';
+    for(let i=0;i<12;i++) h+='<input value="'+esc(d.equipe[i]||'')+'" oninput="setRelEq(\''+k+'\','+i+',this.value)">';
+    h+='</div></div>';
+    /* checklist */
+    h+='<div class="rel-legenda">Serviços Básicos de Manutenção Preventiva — Situação: EXECUTADO · NÃO EXECUTADO · NÃO SE APLICA</div>';
+    h+='<table class="tbl rel-tbl"><thead><tr><th style="width:42px">Item</th><th>Descrição</th>'+
+       '<th style="width:130px">Situação</th><th style="width:110px">Conferência</th></tr></thead><tbody>';
+    R.itens.forEach((it,i)=>{
+      if(it.grupo){ h+='<tr class="rel-grp"><td colspan="4">'+esc(it.grupo)+'</td></tr>'; return; }
+      const v=d.chk[i]||'';
+      h+='<tr><td><b>'+esc(it.n)+'</b></td><td class="l">'+esc(it.d)+'</td>'+
+         '<td><select onchange="setRelChk(\''+k+'\','+i+',this.value)">'+selOpts(SITUACOES,v)+'</select></td>'+
+         '<td class="'+(v?'sit-ok':'sit-pend')+'">'+(v?'OK':'ATRIBUIR SITUAÇÃO')+'</td></tr>';
+    });
+    h+='</tbody></table>';
+    /* observações do relatório */
+    h+='<div class="rel-obs"><div class="t">DESCRIÇÃO DAS OBSERVAÇÕES RELATIVAS AOS SERVIÇOS / DESCRIÇÃO DOS SERVIÇOS CORRETIVOS NECESSÁRIOS</div>'+
+       '<textarea oninput="setRelObs(\''+k+'\',this.value)">'+esc(d.obs)+'</textarea></div>';
+    h+='</div></div>';
+  });
+  return h;
+}
+
+/* ── blocos reaproveitados pelas duas abas ── */
+function solTable(aba,rows,ind,lk){
+  let h='<table class="tbl"><thead><tr>'+
+    '<th style="width:150px">DATA DO E-MAIL OU DO DOCUMENTO</th><th style="width:150px">DATA DO CUMPRIMENTO DA SOLICITAÇÃO</th>'+
+    '<th style="width:100px">PRIORIDADE</th><th style="width:80px">DIAS</th><th style="width:90px">PONTUAÇÃO</th></tr></thead><tbody>';
+  rows.forEach((r,i)=>{
+    const rr=ind.rows[i];
+    h+='<tr>'+
+      '<td><input type="date" '+lk+' value="'+esc(r.de)+'" oninput="setSol(\''+aba+'\','+i+',\'de\',this.value)"></td>'+
+      '<td><input type="date" '+lk+' value="'+esc(r.dc)+'" oninput="setSol(\''+aba+'\','+i+',\'dc\',this.value)"></td>'+
+      '<td><select '+lk+' onchange="setSol(\''+aba+'\','+i+',\'pr\',this.value)">'+selOpts(['ALTA','MÉDIA','BAIXA'],r.pr)+'</select></td>'+
+      '<td class="calc">'+(rr.d===''?'—':fmtNum(rr.d,0))+'</td>'+
+      '<td class="calc'+(rr.p!==''&&rr.p<100?' bad':'')+'">'+(rr.p===''?'—':fmtNum(rr.p,0))+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td colspan="3" style="text-align:right">Média Ponderada (ALTA 4 · MÉDIA 2 · BAIXA 1)</td>'+
+     '<td colspan="2">'+fmtNum(ind.pts,2)+'</td></tr></tfoot></table>';
+  return h;
+}
+function contaTable(rotulo,valor,campo,aba,pts,lk,regra){
+  return '<table class="tbl"><tbody><tr>'+
+    '<td class="l" style="width:62%;background:#eef2f9;font-weight:bold;color:#1f3864">'+esc(rotulo)+
+    '<br><small style="font-weight:normal;color:#555">'+esc(regra)+'</small></td>'+
+    '<td style="width:110px"><input value="'+esc(valor)+'" oninput="setConta(\''+aba+'\',\''+campo+'\',this.value)"></td>'+
+    '<td class="calc">PONTUAÇÃO: '+fmtNum(pts,0)+'</td></tr></tbody></table>';
+}
+function mediaBox(media,fator,n){
+  return '<div class="res-wrap"><table class="res-tbl"><tbody>'+
+    '<tr><td class="lbl">Média Aritmética da Pontuação entre os '+n+' indicadores</td>'+
+    '<td class="val big">'+fmtNum(media,2)+'</td></tr>'+
+    '<tr><td class="lbl">Percentual do valor fixo mensal (faixa de pontuação e glosa)</td>'+
+    '<td class="val'+(fator<1?' alert':' big')+'">'+fmtPct(fator)+'</td></tr>'+
+    '</tbody></table><div class="faixa-txt">'+esc(T_FAIXA_GLOSA).replace(/\n/g,'<br>')+'</div></div>';
+}
+function linhaCusto(nome,contratado,gasto,campo,sinapi,bdi,total,lk){
+  const ultra=(total!==''&&contratado<total);
+  return '<tr><td class="l">'+esc(nome)+'</td>'+
+    '<td class="calc">'+fmtMoney(contratado)+'</td>'+
+    '<td><input class="money" value="'+esc(gasto)+'" oninput="setPre(\''+campo+'\',this.value)"></td>'+
+    '<td>'+fmtPct(sinapi)+'</td><td>'+fmtPct(bdi)+'</td>'+
+    '<td class="calc">'+fmtMoney(total)+'</td>'+
+    '<td class="calc'+(ultra?' bad':'')+'">'+(total===''?'—':(ultra?'Ultrapassou valor mensal':'OK'))+'</td></tr>';
+}
+function obsEAssinatura(aba,d,lk){
+  let h='<div class="oco-wrap">'+secT('OBSERVAÇÕES')+
+    '<textarea class="oco" oninput="setObs(\''+aba+'\',this.value)" placeholder="Descrição das observações relativas aos serviços / serviços corretivos necessários">'+esc(d.obs)+'</textarea></div>';
+  h+='<div class="sign-grid">'+
+    '<div class="sign-box"><div class="t">FISCAL OPERACIONAL</div>'+
+      (d.carimbo?'<div class="carimbo">'+esc(d.carimbo)+'</div>':'<div class="vazio">Assine pelo botão “Assinar e enviar”.</div>')+
+    '</div>'+
+    '<div class="sign-box"><div class="t">DATA E HORA</div>'+
+      (d.dataFisc?'<div class="carimbo">'+esc(d.dataFisc)+'</div>':'<div class="vazio">—</div>')+
+    '</div></div>';
+  return h;
+}
+
+/* ═══════════════════ EDIÇÃO ═══════════════════ */
+function setRel(k,campo,v){ MO().pre.rel[k][campo]=v; persist(); }
+function setRelEq(k,i,v){ MO().pre.rel[k].equipe[i]=v; persist(); }
+function setRelObs(k,v){ MO().pre.rel[k].obs=v; persist(); }
+function setRelChk(k,i,v){ MO().pre.rel[k].chk[i]=v; persist(); render(); }
+function setOS(aba,i,k,v){ MO()[aba].os[i][k]=v; persist(); render(); }
+function setSol(aba,i,k,v){ MO()[aba].sol[i][k]=v; persist(); render(); }
+function setConta(aba,k,v){ MO()[aba][k]=v; persist(); repinta(); }
+function setPre(k,v){ MO().pre[k]=v; persist(); repinta(); }
+function setCargo(i,k,v){ MO().pre.cargos[i][k]=v; persist(); repinta(); }
+function setOrdem(i,k,v){ MO().apr.ordens[i][k]=v; persist(); repinta(); }
+function setObs(aba,v){ MO()[aba].obs=v; persist(); }
+/* Redesenha preservando o cursor do campo em edição (campos de digitação livre) */
+function repinta(){
+  const a=document.activeElement;
+  const marca=a&&a.getAttribute?a.getAttribute('oninput'):null;
+  const pos=a&&a.selectionStart;
+  render();
+  if(marca){
+    const alvo=Array.prototype.find.call(document.querySelectorAll('[oninput]'),el=>el.getAttribute('oninput')===marca);
+    if(alvo){ try{ alvo.focus(); if(pos!=null&&alvo.setSelectionRange) alvo.setSelectionRange(pos,pos); }catch(e){} }
+  }
+}
+
+/* ═══════════════════ TRAVA ═══════════════════ */
+function applyLockUI(){
+  const b=document.getElementById('lockBtn');
+  if(!b) return;
+  if(state.locked){ b.textContent='🔒 Travado'; b.className='lock-btn locked'; }
+  else { b.textContent='🔓 Destravado'; b.className='lock-btn unlocked'; }
+  const pdf=document.getElementById('btnPDFaba');
+  if(pdf) pdf.style.display=state.locked?'none':'';
+}
+function toggleLock(){
+  if(!state.locked){ state.locked=true; }
+  else {
+    const t=prompt('Digite a senha para DESTRAVAR:');
+    if(t===null) return;
+    if(t!==(state.pwd||SENHA_PADRAO)){ alert('Senha incorreta.'); return; }
+    state.locked=false;
+  }
+  render();
+}
+
+/* ═══════════════════ PERSISTÊNCIA ═══════════════════ */
+function collectData(){ return {v:1, periodoAtual:state.periodoAtual, months:state.months}; }
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData())); }catch(e){} }
+function applyData(p){
+  if(!p) return;
+  if(p.periodoAtual!==undefined&&p.periodoAtual!==null) state.periodoAtual=Number(p.periodoAtual)||0;
+  if(!Array.isArray(p.months)) return;
+  for(let i=0;i<NUM_MONTHS;i++){
+    const s=p.months[i]; if(!s) continue;
+    const d=state.months[i];
+    if(s.periodo) d.periodo=s.periodo;
+    if(s.hdr) HDR_KEYS.forEach(k=>{ if(s.hdr[k]!==undefined&&s.hdr[k]!==null) d.hdr[k]=s.hdr[k]; });
+    if(s.pre){
+      const a=s.pre, b=d.pre;
+      if(a.rel) REL_KEYS.forEach(rk=>{
+        const sr=a.rel[rk]; if(!sr) return; const br=b.rel[rk];
+        ['edif','data','hIni','hFim','obs'].forEach(f=>{ if(sr[f]!==undefined&&sr[f]!==null) br[f]=sr[f]; });
+        if(Array.isArray(sr.equipe)) for(let q=0;q<br.equipe.length;q++) if(sr.equipe[q]!==undefined) br.equipe[q]=sr.equipe[q]||'';
+        if(Array.isArray(sr.chk)) for(let q=0;q<br.chk.length;q++) if(sr.chk[q]!==undefined) br.chk[q]=sr.chk[q]||'';
+      });
+      if(Array.isArray(a.os)) a.os.forEach((r,k)=>{ if(b.os[k]&&r) ['n','dp','hp','dc','hc','pr'].forEach(f=>{ if(r[f]!==undefined) b.os[k][f]=r[f]||''; }); });
+      if(Array.isArray(a.sol)) a.sol.forEach((r,k)=>{ if(b.sol[k]&&r) ['de','dc','pr'].forEach(f=>{ if(r[f]!==undefined) b.sol[k][f]=r[f]||''; }); });
+      if(Array.isArray(a.cargos)&&a.cargos.length)
+        b.cargos=a.cargos.map(c=>({catser:c.catser||'',cargo:c.cargo||'',qtd:c.qtd||'',vlrUnit:c.vlrUnit||'',semCob:c.semCob||''}));
+      ['ocorNaoReg','preench','osNaoAtend','solNaoAtend','diasTrab','matGasto','preGasto',
+       'crecheUnit','crecheAprov','crecheDep','obs','carimbo','dataFisc'].forEach(f=>{ if(a[f]!==undefined&&a[f]!==null) b[f]=a[f]; });
+    }
+    if(s.apr){
+      const a=s.apr, b=d.apr;
+      if(Array.isArray(a.os)) a.os.forEach((r,k)=>{ if(b.os[k]&&r) ['n','di','dp','dc'].forEach(f=>{ if(r[f]!==undefined) b.os[k][f]=r[f]||''; }); });
+      if(Array.isArray(a.sol)) a.sol.forEach((r,k)=>{ if(b.sol[k]&&r) ['de','dc','pr'].forEach(f=>{ if(r[f]!==undefined) b.sol[k][f]=r[f]||''; }); });
+      if(Array.isArray(a.ordens)) a.ordens.forEach((r,k)=>{ if(b.ordens[k]&&r) ['os','desc','emp','vlrEmp','vlrServ','parcela','saldo'].forEach(f=>{ if(r[f]!==undefined) b.ordens[k][f]=r[f]||''; }); });
+      ['preench','osNaoAtend','solNaoAtend','obs','carimbo','dataFisc'].forEach(f=>{ if(a[f]!==undefined&&a[f]!==null) b[f]=a[f]; });
+    }
+  }
+}
+function loadState(){
+  state=defaultState();
+  try{ const raw=localStorage.getItem(STORAGE_KEY); if(raw) applyData(JSON.parse(raw)); }catch(e){}
+  state.locked=true; state.pwd=SENHA_PADRAO;   // sempre abre travado
+}
+
+/* ═══════════════════ SINCRONIZAÇÃO NA NUVEM (Firebase Firestore) ═══════════════════ */
+const FORM_ID='eletrodata-05-26-lote4';
+const firebaseConfig={
+  apiKey:            "AIzaSyBwL87K4sGeVB1bAvqY1a8yv5otKLez8cw",
+  authDomain:        "imr-fiscalizacao.firebaseapp.com",
+  projectId:         "imr-fiscalizacao",
+  storageBucket:     "imr-fiscalizacao.firebasestorage.app",
+  messagingSenderId: "552588739135",
+  appId:             "1:552588739135:web:a43155ae2e7932da57ae8a"
+};
+let cloudDb=null, cloudDocRef=null, cloudReady=false;
+let applyingRemote=false, remotePending=null, cloudSaveTimer=null;
+function cloudEnabled(){ return (typeof firebase!=='undefined') && firebaseConfig.projectId; }
+function setCloudStatus(t){ const el=document.getElementById('cloudStatus'); if(el) el.textContent=t; }
+function initCloud(){
+  if(!cloudEnabled()){ setCloudStatus(''); return; }
+  try{
+    firebase.initializeApp(firebaseConfig);
+    cloudDb=firebase.firestore();
+    cloudDocRef=cloudDb.collection('imr_forms').doc(FORM_ID);
+    cloudReady=true;
+    setCloudStatus('☁ Conectando…');
+    cloudDocRef.onSnapshot(function(snap){
+      if(snap.metadata.hasPendingWrites) return;
+      if(!snap.exists){ pushCloud(); return; }
+      const data=snap.data(); if(!data||!data.payload) return;
+      let payload; try{ payload=JSON.parse(data.payload); }catch(e){ return; }
+      applyRemote(payload);
+    }, function(err){ setCloudStatus('⚠ Nuvem indisponível (usando cópia local)'); });
+  }catch(e){ cloudReady=false; setCloudStatus('⚠ Falha ao conectar à nuvem'); }
+}
+function applyRemote(payload){
+  const a=document.activeElement;
+  const editing=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
+  if(editing){ remotePending=payload; return; }
+  applyingRemote=true;
+  applyData(payload);
+  render();
+  saveState();
+  applyingRemote=false;
+  setCloudStatus('☁ Atualizado de outro computador');
+}
+function pushCloud(){
+  if(!cloudReady||!cloudDocRef) return;
+  try{
+    cloudDocRef.set({ payload: JSON.stringify(collectData()), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    setCloudStatus('☁ Salvo na nuvem');
+  }catch(e){ setCloudStatus('⚠ Erro ao salvar na nuvem'); }
+}
+function scheduleCloud(){ if(!cloudReady) return; clearTimeout(cloudSaveTimer); cloudSaveTimer=setTimeout(pushCloud,700); }
+function persist(){ saveState(); if(!applyingRemote) scheduleCloud(); }
+document.addEventListener('focusout', function(){ if(remotePending){ const p=remotePending; remotePending=null; setTimeout(()=>applyRemote(p),50); } });
+
+/* ═══ ASSINATURA ELETRÔNICA ═══
+   Valida SIAPE + senha no nó /assinaturas do RTDB. A senha nunca trafega:
+   compara-se o mesmo hash gravado pela tela de Assinaturas
+   (SHA-256 de 'pr6:'+SIAPE+':'+senha; fallback FNV em contexto não seguro). */
+const ASSINATURAS_URL='https://fiscalizacao-d9a39-default-rtdb.firebaseio.com/assinaturas.json';
+function hashSenha(senha, siape){
+  var txt='pr6:'+siape+':'+senha;
+  if(window.crypto&&window.crypto.subtle&&window.TextEncoder){
+    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  var h1=0x811c9dc5, h2=0x01000193;
+  for(var i=0;i<txt.length;i++){ h1=((h1^txt.charCodeAt(i))*16777619)>>>0; h2=((h2+txt.charCodeAt(i)*(i+7))*2246822519)>>>0; }
+  return Promise.resolve('fnv:'+('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8));
+}
+function setAssMsg(kind,txt){ var el=document.getElementById('assMsg'); if(!el) return; el.style.color=(kind==='err'?'#b71c1c':(kind==='ok'?'#1b5e20':'#555')); el.textContent=txt; }
+
+/* Regras obrigatórias para assinar a aba atual */
+function pendenciasAssinatura(){
+  const mo=MO(), pend=[];
+  if(!String(mo.hdr.unidades||'').trim()) pend.push({txt:'<b>Unidades não informadas</b> no cabeçalho.'});
+  if(!String(mo.hdr.fiscalOp||'').trim()) pend.push({txt:'<b>Fiscal operacional</b> não informado no cabeçalho.'});
+  if(currentTab==='pre'){
+    const pre=mo.pre;
+    relPendentes().forEach(r=>{
+      pend.push({txt:'<b>Relatório '+RELATORIOS[r.k].rotulo.toLowerCase()+' incompleto.</b> Atribua a situação a '+r.faltam.length+
+                     ' item(ns): '+r.faltam.join(', ')+'.'});
+    });
+    relatoriosDoMes(mesAtual()).forEach(k=>{
+      const d=pre.rel[k];
+      if(!String(d.data||'').trim()) pend.push({txt:'Informe a <b>data</b> do relatório '+RELATORIOS[k].rotulo.toLowerCase()+'.'});
+      if(!String(d.edif||'').trim()) pend.push({txt:'Informe as <b>edificações</b> do relatório '+RELATORIOS[k].rotulo.toLowerCase()+'.'});
+    });
+    if(parseMoney(pre.matGasto)==='' && parseMoney(pre.preGasto)==='')
+      pend.push({txt:'Informe o <b>Mensal Gasto</b> de material de reposição e/ou de serviços pré-aprovados (pode ser 0).'});
+    if(parseNum(pre.diasTrab)==='') pend.push({txt:'Informe os <b>dias trabalhados no mês</b>.'});
+    // ordens lançadas precisam de prioridade
+    pre.os.forEach((r,i)=>{ if(String(r.n||'').trim()&&!r.pr) pend.push({txt:'Ordem de serviço da linha '+(i+1)+' do Indicador 2 está sem <b>prioridade</b>.'}); });
+  } else {
+    const apr=mo.apr;
+    apr.os.forEach((r,i)=>{ if(String(r.n||'').trim()&&(!r.dp||!r.dc)) pend.push({txt:'A ordem de serviço da linha '+(i+1)+' do Indicador 2 está sem <b>data prevista de término</b> e/ou <b>data de conclusão</b>.'}); });
+    const temOrdem=apr.ordens.some(o=>String(o.os||'').trim()||parseMoney(o.vlrServ)!=='');
+    if(!temOrdem) pend.push({txt:'Nenhuma <b>ordem de serviço</b> lançada na tabela de serviços com necessidade de aprovação.'});
+  }
+  mo[currentTab].sol.forEach((r,i)=>{
+    if((r.de||r.dc)&&(!r.de||!r.dc||!r.pr)) pend.push({txt:'A solicitação da linha '+(i+1)+' do Indicador 3 está incompleta (datas e prioridade).'});
+  });
+  return pend;
+}
+function mostrarPendencias(pend){
+  const ul=document.getElementById('pendLista');
+  ul.innerHTML=pend.map(p=>'<li>'+p.txt+'</li>').join('');
+  document.getElementById('pendModal').style.display='flex';
+}
+function fecharPendencias(){ const m=document.getElementById('pendModal'); if(m) m.style.display='none'; }
+
+function abrirAssinatura(){
+  const pend=pendenciasAssinatura();
+  if(pend.length){ mostrarPendencias(pend); return; }
+  const aba=ABAS.find(a=>a.id===currentTab);
+  if(!confirm('Enviar o período '+periodoDe(mesAtual())+' — '+aba.t+'?')) return;
+  document.getElementById('assSiapeInp').value='';
+  document.getElementById('assSenhaInp').value='';
+  setAssMsg('','');
+  document.getElementById('assModal').style.display='flex';
+  setTimeout(function(){ var el=document.getElementById('assSiapeInp'); if(el) el.focus(); },50);
+}
+function fecharAssinatura(){ var m=document.getElementById('assModal'); if(m) m.style.display='none'; }
+function confirmarAssinatura(){
+  var siape=(document.getElementById('assSiapeInp').value||'').trim();
+  var senha=document.getElementById('assSenhaInp').value||'';
+  if(!siape||!senha){ setAssMsg('err','Preencha SIAPE e senha.'); return; }
+  var btn=document.getElementById('assBtn'); var ol=btn.textContent; btn.disabled=true; btn.textContent='Verificando…';
+  setAssMsg('','Verificando…');
+  Promise.all([ fetch(ASSINATURAS_URL,{cache:'no-store'}).then(function(r){ return r.json(); }), hashSenha(senha,siape) ])
+    .then(function(res){
+      var data=res[0]||{}, hash=res[1], achou=null;
+      Object.keys(data||{}).forEach(function(k){
+        var r=data[k]; if(!r) return;
+        if(String(r.siape||'').trim()===siape && r.senhaHash && r.senhaHash===hash) achou=r;
+      });
+      if(!achou){ setAssMsg('err','SIAPE ou senha incorretos (ou SIAPE sem assinatura cadastrada).'); btn.disabled=false; btn.textContent=ol; return; }
+      aplicarAssinatura(achou); btn.disabled=false; btn.textContent=ol;
+    })
+    .catch(function(e){ console.error('assinatura:',e); setAssMsg('err','Não foi possível verificar a assinatura. Verifique a conexão.'); btn.disabled=false; btn.textContent=ol; });
+}
+function aplicarAssinatura(r){
+  var agora=new Date();
+  var dh=agora.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  var d=MO()[currentTab];
+  d.carimbo='Serviço atestado por '+(r.nome||'')+'\nSIAPE '+(r.siape||'')+' — '+(r.cargo||'')+'\nEm '+dh;
+  d.dataFisc=dh;
+  if(!MO().hdr.fiscalOp) MO().hdr.fiscalOp=r.nome||'';
+  persist();
+  fecharAssinatura();
+  render();
+  setCloudStatus('✍️ Assinado por '+(r.nome||'')+' em '+dh);
+}
+
+/* Gera o PDF da ABA ATUAL direto no navegador, sem diálogo de impressão. */
+async function salvarPDFAba(btn){
+  const pg=document.querySelector('.page');
+  if(!pg) return;
+  if(typeof html2canvas==='undefined' || !(window.jspdf&&window.jspdf.jsPDF)){
+    alert('Não foi possível carregar o gerador de PDF. Verifique sua conexão com a internet e tente novamente.');
+    return;
+  }
+  const labelOrig=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Gerando…'; }
+  const tmp=document.createElement('style');
+  tmp.textContent='.tab-nav,.tabbar,.btn-bar,.lock-btn{display:none!important;}'
+    +'.rel-body{display:block!important;}'
+    +'textarea.oco{height:auto!important;max-height:none!important;overflow:visible!important;}'
+    +'input,select{border-bottom:1px solid #aaa!important;background:transparent!important;}'
+    +'input:disabled,select:disabled{background:#f0f0f0!important;}';
+  document.head.appendChild(tmp);
+  const taFix=[];
+  document.querySelectorAll('textarea').forEach(function(t){ taFix.push([t,t.style.height]); t.style.height=t.scrollHeight+'px'; });
+  try{
+    const canvas=await html2canvas(pg,{scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:pg.scrollWidth});
+    const jsPDF=window.jspdf.jsPDF;
+    const pdf=new jsPDF('p','mm','a4');
+    const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight();
+    const m=8, availW=pw-2*m, availH=ph-2*m;
+    const escalaX=availW/canvas.width;
+    const altPagina=availH/escalaX;             // altura (px do canvas) que cabe em 1 página
+    const totalPg=Math.max(1,Math.ceil(canvas.height/altPagina));
+    for(let p=0;p<totalPg;p++){
+      const sy=p*altPagina, sh=Math.min(altPagina, canvas.height-sy);
+      const part=document.createElement('canvas');
+      part.width=canvas.width; part.height=sh;
+      part.getContext('2d').drawImage(canvas,0,sy,canvas.width,sh,0,0,canvas.width,sh);
+      if(p>0) pdf.addPage();
+      pdf.addImage(part.toDataURL('image/jpeg',0.95),'JPEG',m,m,availW,sh*escalaX);
+    }
+    const aba=(currentTab==='pre')?'Pre-aprovado':'Com aprovacao';
+    const nome=('IMR Eletrodata 05-26 LOTE 4 - '+aba+' - '+periodoDe(mesAtual())).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim();
+    pdf.save(nome+'.pdf');
+  }catch(e){
+    alert('Falha ao gerar o PDF: '+(e&&e.message?e.message:e));
+  }finally{
+    document.head.removeChild(tmp);
+    taFix.forEach(function(p){ p[0].style.height=p[1]; });
+    if(btn){ btn.disabled=false; btn.textContent=labelOrig; }
+  }
+}
+
+/* ═══════════════════ INIT ═══════════════════ */
+loadState();
+render();
+initCloud();
+</script>
+</body>
+</html>
