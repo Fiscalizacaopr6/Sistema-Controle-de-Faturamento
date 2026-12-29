@@ -129,9 +129,6 @@ html.light[data-tela="unidades"]{--accent:#4d7c0f;--accent-rgb:77,124,15}
 html[data-tela="imr"]{--accent:#4ec97d;--accent-rgb:78,201,125}
 html.light[data-tela="imr"]{--accent:#15803d;--accent-rgb:21,128,61}
 
-/* Reembolso Creche · mostarda */
-html[data-tela="creche"]{--accent:#d9ab3c;--accent-rgb:217,171,60}
-html.light[data-tela="creche"]{--accent:#a16207;--accent-rgb:161,98,7}
 
 /* Assinaturas: caixa do link do formulário público */
 .asg-link{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:14px 16px;margin-bottom:18px}
@@ -974,7 +971,6 @@ html .bar-plot .bar-track{background:transparent}
       <div class="nav-item" id="nav-empresas" title="Empresas" onclick="showView('empresas')"><span class="sb-ic">🏭</span><span class="sb-tx">Empresas</span></div>
       <div class="nav-item" id="nav-unidades" title="Unidades" onclick="showView('unidades')"><span class="sb-ic">🏢</span><span class="sb-tx">Unidades</span></div>
       <div class="nav-item" id="nav-imr" title="INSTRUMENTO DE MEDIÇÃO DE RESULTADO" onclick="showView('imr')"><span class="sb-ic">📋</span><span class="sb-tx">IMR</span></div>
-      <div class="nav-item" id="nav-creche" title="Reembolso Creche" onclick="showView('creche')"><span class="sb-ic">🏠</span><span class="sb-tx">Reembolso Creche</span></div>
       <div class="nav-item" id="nav-assinaturas" title="Assinaturas" onclick="showView('assinaturas')" style="display:none"><span class="sb-ic">✍️</span><span class="sb-tx">Assinaturas</span></div>
       <div class="nav-item" id="nav-ic" title="IC" onclick="showView('ic')" style="display:none"><span class="sb-ic">🛸</span><span class="sb-tx">IC</span></div>
       <div class="nav-item" id="nav-usuarios" title="Usuários" onclick="showView('usuarios')" style="display:none"><span class="sb-ic">👥</span><span class="sb-tx">Usuários</span></div>
@@ -1391,24 +1387,6 @@ html .bar-plot .bar-track{background:transparent}
       </div>
       <div id="imr-table"></div>
     </div>
-<!-- REEMBOLSO CRECHE -->
-    <div class="view" id="view-creche">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;max-width:420px">
-          <input id="creche-q" type="text" placeholder="Buscar por contrato, empresa ou responsável..." oninput="buildCrecheTable()" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Sora',sans-serif;font-size:12px;padding:7px 12px;outline:none;flex:1;min-width:0;transition:border-color .15s" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
-          <button class="btn-new" id="btn-novo-creche" onclick="openNewCrecheModal()" style="display:none;white-space:nowrap">+ Adicionar</button>
-        </div>
-      </div>
-      <div class="filters">
-        <div style="display:flex;align-items:center;gap:8px"><span class="fl">Contrato</span>
-          <select class="sel" id="creche-f-contrato" onchange="buildCrecheTable()"><option value="">Todos</option></select>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px"><span class="fl">Responsável</span>
-          <select class="sel" id="creche-f-resp" onchange="buildCrecheTable()"><option value="">Todos</option></select>
-        </div>
-      </div>
-      <div id="creche-table"></div>
-    </div>
 <!-- ASSINATURAS -->
     <div class="view" id="view-assinaturas">
       <div class="asg-link">
@@ -1807,7 +1785,7 @@ function audRegistrarEdicao(ref, acao, antigo, novo, conhecido){
 var AUD = {mes: '', logins: [], edicoes: [], _eds: []};
 var AUD_NOS = {dados:'Contratos', fiscais:'Fiscais', unidades:'Unidades', empresas:'Empresas', contas:'Solicitação Empresa',
   reajustes:'Reajustes', retencao:'Retenção', retencao_form:'Conta Vinculada Mensal', retencao_empresa:'Conta Vinculada (empresa)',
-  imr:'IMR', creche:'Reembolso Creche', ferias:'Férias', assinaturas:'Assinaturas', documentos_edits:'Documentos', users:'Usuários'};
+  imr:'IMR', ferias:'Férias', assinaturas:'Assinaturas', documentos_edits:'Documentos', users:'Usuários'};
 function audAchatar(val){
   var arr = [];
   Object.keys(val || {}).forEach(function(d){ Object.keys(val[d] || {}).forEach(function(k){ var r = val[d][k]; if (r && r.ts) arr.push(r); }); });
@@ -2026,14 +2004,14 @@ var ROLES = [
 
 // Telas visíveis para os níveis 1–5. Qualquer tela fora desta lista é
 // considerada "Área 51" e só aparece para quem tem nível area51.
-var PUBLIC_VIEWS = ['dashboard','db-lista','contratos','documentos','fiscais','reajustes','contas','retencao','cvform','empresas','unidades','imr','creche','usuarios','ferias'];
+var PUBLIC_VIEWS = ['dashboard','db-lista','contratos','documentos','fiscais','reajustes','contas','retencao','cvform','empresas','unidades','imr','usuarios','ferias'];
 
 // Tela → chave de permissão de edição
 var VIEW_EDIT_KEY = {
   contratos:'contratos', documentos:'documentos', fiscais:'fiscais',
   reajustes:'reajustes', contas:'contavinculada', retencao:'contavinculada',
   cvform:'contavinculada', empresas:'empresas', unidades:'unidades',
-  imr:'imr', creche:'imr', assinaturas:'assinaturas', usuarios:'usuarios', ferias:'ferias'
+  imr:'imr', assinaturas:'assinaturas', usuarios:'usuarios', ferias:'ferias'
 };
 
 // O que cada nível pode EDITAR ('*' = tudo, inclusive telas futuras)
@@ -2087,7 +2065,7 @@ function roleClass(r) { return 'role-' + normalizeRole(r); }
 
 // Pode o nível 'role' VER a tela 'view'?
 // Telas que só aparecem a partir de certo nível (além da regra Área 51)
-var VIEW_MIN_LEVEL = { usuarios: 4, imr: 3, creche: 3 };  // Usuários: só n4+ (n1, n2 e n3 não veem). IMR e Reembolso Creche: só n3+
+var VIEW_MIN_LEVEL = { usuarios: 4, imr: 3 };  // Usuários: só n4+ (n1, n2 e n3 não veem). IMR: só n3+
 function levelNum(role) { role = normalizeRole(role); return role === 'area51' ? 99 : parseInt(role.slice(1), 10) || 0; }
 function canViewView(view, role) {
   role = normalizeRole(role || currentRole);
@@ -2323,7 +2301,7 @@ function applyPermissionsUI() {
     'nav-dashboard':'dashboard', 'nav-contratos':'contratos', 'nav-documentos':'documentos',
     'nav-fiscais':'fiscais', 'nav-reajustes':'reajustes', 'nav-contas':'contas',
     'nav-retencao':'retencao', 'nav-empresas':'empresas', 'nav-unidades':'unidades',
-    'nav-imr':'imr', 'nav-creche':'creche', 'nav-assinaturas':'assinaturas',
+    'nav-imr':'imr', 'nav-assinaturas':'assinaturas',
     'nav-ic':'ic', 'nav-usuarios':'usuarios', 'nav-auditoria':'auditoria', 'nav-ferias':'ferias'
   };
   Object.keys(navMap).forEach(function(id) {
@@ -2338,7 +2316,7 @@ function applyPermissionsUI() {
   var btnMap = {
     'btn-novo-contrato':'contratos', 'btn-novo-fiscal':'fiscais', 'btn-novo-unidade':'unidades',
     'btn-novo-empresa':'empresas', 'btn-novo-conta':'contas', 'btn-novo-reajuste':'reajustes',
-    'btn-novo-imr':'imr', 'btn-novo-creche':'creche', 'btn-novo-ferias':'ferias', 'btn-novo-retencao':'retencao', 'btn-novo-documento':'documentos',
+    'btn-novo-imr':'imr', 'btn-novo-ferias':'ferias', 'btn-novo-retencao':'retencao', 'btn-novo-documento':'documentos',
     'btn-lote-documento':'documentos'
   };
   Object.keys(btnMap).forEach(function(id) {
@@ -2470,13 +2448,6 @@ function setupRealtimeListeners() {
     IMR.length = 0; arr.forEach(function(d){ if(d) IMR.push(d); });
     if (document.getElementById('view-imr') && document.getElementById('view-imr').classList.contains('active')) buildImrTable();
   });
-  fbdb.ref('creche').on('value', function(snap) {
-    if (_suppressRefresh) return;
-    var val = snap.val(); if (!val) { CRECHE.length = 0; return; }
-    var arr = Array.isArray(val) ? val : Object.values(val);
-    CRECHE.length = 0; arr.forEach(function(d){ if(d) CRECHE.push(d); });
-    if (document.getElementById('view-creche') && document.getElementById('view-creche').classList.contains('active')) buildCrecheTable();
-  });
   fbdb.ref('ferias').on('value', function(snap) {
     setFerias(snap.val());
     var el = document.getElementById('view-ferias');
@@ -2535,7 +2506,6 @@ var TELAS = {
   'empresas':  {ico:'🏭', k:'CADASTRO',        t:'Empresas',                    s:'Empresas contratadas e seus contratos'},
   'unidades':  {ico:'🏢', k:'CADASTRO',        t:'Unidades',                    s:'Unidades da UFRJ atendidas pelos contratos'},
   'imr':       {ico:'📋', k:'MEDIÇÃO',         t:'IMR',                         s:'Instrumento de Medição de Resultado'},
-  'creche':    {ico:'🏠', k:'BENEFÍCIO',       t:'Reembolso Creche',            s:'Reembolso de auxílio-creche por contrato'},
   'assinaturas':{ico:'✍️', k:'FISCALIZAÇÃO', t:'Assinaturas',       s:'Assinaturas cadastradas pelos fiscais'},
   'ic':        {ico:'🛸', k:'COBRANÇA',        t:'IC',                          s:'Instrumento de Cobrança'},
   'usuarios':  {ico:'👥', k:'ADMINISTRAÇÃO',   t:'Usuários',                    s:'Contas de acesso e níveis de permissão'},
@@ -2579,7 +2549,6 @@ function showView(v) {
   if (v === 'ferias') buildFerias();
   if (v === 'unidades') buildUnidadesTable();
   if (v === 'imr') buildImrTable();
-  if (v === 'creche') buildCrecheTable();
   if (v === 'assinaturas') buildAssinaturasTable();
   if (v === 'ic') buildIC();
   if (v === 'empresas') buildEmpresasTable();
@@ -6746,168 +6715,6 @@ function confirmDeleteImr(id) {
   buildImrTable();
 }
 
-// ══════════════════════════════════════════════
-//  REEMBOLSO CRECHE — registro de formulários
-//  (mesmo padrão do IMR: lista de registros que apontam
-//   para o formulário autônomo "Reembolso_Creche.html")
-// ══════════════════════════════════════════════
-var CRECHE = [];
-var CRECHE_FORM_PADRAO = 'Reembolso_Creche.html';
-
-function saveCrecheToStorage() {
-  fbdb.ref('creche').set(fbSanitizeKeys(CRECHE)).catch(function(e){ console.error('saveCreche:', e); });
-}
-
-var crecheFiltered = [], crechePage = 1, crechePer = 50;
-
-function populateCrecheFilters() {
-  fillCascadingFilters(CRECHE, [
-    { id:'creche-f-contrato', placeholder:'Todos', get:function(r){ return r.contrato; } },
-    { id:'creche-f-resp',     placeholder:'Todos', get:function(r){ return retRespDoContrato(r.contrato); } }
-  ]);
-}
-
-function buildCrecheTable() {
-  populateCrecheFilters();
-  aplicarRespPadrao('creche', 'creche-f-resp');
-  var q = (document.getElementById('creche-q') ? document.getElementById('creche-q').value : '').toLowerCase();
-  var fContrato = fVal('creche-f-contrato'), fResp = fVal('creche-f-resp');
-  crecheFiltered = CRECHE.filter(function(r) {
-    var resp = retRespDoContrato(r.contrato);
-    if (fContrato && String(r.contrato||'').trim() !== fContrato) return false;
-    if (fResp && String(resp||'').trim() !== fResp) return false;
-    if (!q) return true;
-    return (r.contrato||'').toLowerCase().indexOf(q) !== -1
-        || (r.empresa||'').toLowerCase().indexOf(q) !== -1
-        || (resp||'').toLowerCase().indexOf(q) !== -1;
-  });
-  crechePage = 1;
-  renderCrecheTable();
-}
-
-function renderCrecheTable() {
-  var canEdit = canEditView('creche');
-  var wrap = document.getElementById('creche-table');
-  if (!wrap) return;
-  if (!CRECHE.length) { wrap.innerHTML = '<div class="fiscais-empty">Nenhum formulário de Reembolso Creche cadastrado.</div>'; return; }
-  if (!crecheFiltered.length) { wrap.innerHTML = '<div class="fiscais-empty">Nenhum registro encontrado.</div>'; return; }
-  var totalPages = Math.ceil(crecheFiltered.length / crechePer);
-  var start = (crechePage - 1) * crechePer;
-  var slice = crecheFiltered.slice(start, start + crechePer);
-  var rows = slice.map(function(r) {
-    var hasLink = !!r.link;
-    var rowClick = hasLink ? 'onclick="window.open(\''+r.link+'\',\'_blank\')" style="cursor:pointer"' : '';
-    var actions = canEdit
-      ? '<button class="btn-usr-edit" onclick="event.stopPropagation();openEditCrecheModal(\''+r.id+'\')">Editar</button>'
-        +' <button class="btn-usr-del" onclick="event.stopPropagation();confirmDeleteCreche(\''+r.id+'\')">Excluir</button>'
-      : '';
-    var resp = retRespDoContrato(r.contrato);
-    return '<tr '+rowClick+'>'
-      +'<td style="font-family:\'DM Mono\',monospace;font-weight:600;color:var(--accent)">'+esc(r.contrato)+'</td>'
-      +'<td style="font-size:13px">'+esc(r.empresa)+'</td>'
-      +'<td style="font-size:12px">'+(resp?'<span class="tag">'+esc(resp)+'</span>':'—')+'</td>'
-      +'<td style="font-size:11px;white-space:nowrap">'+(hasLink?'<span style="color:var(--accent)">🔗 Abrir</span>&nbsp;<button onclick="event.stopPropagation();copyImrLink(this,\''+r.link.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')" style="font-size:10px;padding:2px 7px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;font-family:\'Sora\',sans-serif">Copiar</button>':'—')+'</td>'
-      +(canEdit ? '<td style="white-space:nowrap">'+actions+'</td>' : '')
-      +'</tr>';
-  }).join('');
-  var pag = crechePaginationHtml(totalPages);
-  wrap.innerHTML = '<div class="table-wrap">'
-    +'<div class="table-info"><span>'+crecheFiltered.length+' registro(s)</span><span>Página '+crechePage+' de '+totalPages+'</span></div>'
-    +'<div style="overflow-x:auto"><table>'
-    +'<thead><tr><th>Contrato</th><th>Empresa</th><th>Responsável</th><th>Link</th>'+(canEdit?'<th>Ações</th>':'')+'</tr></thead>'
-    +'<tbody>'+rows+'</tbody>'
-    +'</table></div>'
-    +pag+'</div>';
-}
-
-function crechePaginationHtml(total) {
-  if (total <= 1) return '';
-  var h = '<div class="pagination">';
-  h += '<button class="pg" onclick="crecheGoPage('+(crechePage-1)+')" '+(crechePage===1?'disabled':'')+'>&#8249;</button>';
-  var s = Math.max(1, crechePage-2), e = Math.min(total, crechePage+2);
-  if (s > 1) h += '<button class="pg" onclick="crecheGoPage(1)">1</button>'+(s>2?'<span style="color:var(--muted);padding:0 4px">&hellip;</span>':'');
-  for (var i=s; i<=e; i++) h += '<button class="pg'+(i===crechePage?' act':'')+'" onclick="crecheGoPage('+i+')">'+i+'</button>';
-  if (e < total) h += (e<total-1?'<span style="color:var(--muted);padding:0 4px">&hellip;</span>':'')+'<button class="pg" onclick="crecheGoPage('+total+')">'+total+'</button>';
-  h += '<button class="pg" onclick="crecheGoPage('+(crechePage+1)+')" '+(crechePage===total?'disabled':'')+'>&#8250;</button></div>';
-  return h;
-}
-
-function crecheGoPage(p) {
-  var total = Math.ceil(crecheFiltered.length / crechePer);
-  if (p < 1 || p > total) return;
-  crechePage = p; renderCrecheTable();
-}
-
-function crecheFormHtml(r) {
-  r = r || {};
-  var contratoOpts = Array.from(new Set(DADOS.map(function(d){ return d['CONTRATO']||''; }).filter(Boolean))).sort();
-  var linkVal = r.link || CRECHE_FORM_PADRAO;
-  return '<div class="eform">'
-    +'<div class="ef"><label>Contrato *</label><input id="ef-creche-contrato" list="creche-contrato-list" value="'+esc(r.contrato||'')+'" placeholder="Ex: 01/24">'
-    +'<datalist id="creche-contrato-list">'+contratoOpts.map(function(c){ return '<option value="'+esc(c)+'">'; }).join('')+'</datalist></div>'
-    +'<div class="ef full"><label>Empresa *</label><input id="ef-creche-empresa" value="'+esc(r.empresa||'')+'"></div>'
-    +'<div class="ef full"><label>Link do Formulário de Reembolso Creche</label><input id="ef-creche-link" type="url" style="text-transform:none" value="'+esc(linkVal)+'" placeholder="https://..."></div>'
-    +'</div>';
-}
-
-function readCrecheForm() {
-  function v(id){ return document.getElementById(id).value.trim(); }
-  return { contrato: v('ef-creche-contrato'), empresa: v('ef-creche-empresa'), link: v('ef-creche-link') };
-}
-
-function openNewCrecheModal() {
-  document.getElementById('mo-t').textContent = 'Novo Formulário de Reembolso Creche';
-  document.getElementById('mo-s').textContent = 'Preencha os dados';
-  document.getElementById('mo-b').innerHTML = crecheFormHtml(null);
-  document.getElementById('mo-actions').innerHTML =
-    '<button class="btn-cancel-e" onclick="closeMo()">Cancelar</button>'
-    +'<button class="btn-save" onclick="saveNewCreche()">Salvar</button>';
-  document.getElementById('mo').classList.add('open');
-}
-
-function saveNewCreche() {
-  var r = readCrecheForm();
-  if (!r.contrato || !r.empresa) { alert('Contrato e Empresa são obrigatórios.'); return; }
-  r.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-  CRECHE.push(r);
-  saveCrecheToStorage();
-  closeMo();
-  buildCrecheTable();
-}
-
-function openEditCrecheModal(id) {
-  var r = CRECHE.find(function(x){ return x.id === id; });
-  if (!r) return;
-  document.getElementById('mo-t').textContent = 'Editar Formulário de Reembolso Creche';
-  document.getElementById('mo-s').textContent = r.contrato;
-  document.getElementById('mo-b').innerHTML = crecheFormHtml(r);
-  document.getElementById('mo-actions').innerHTML =
-    '<button class="btn-cancel-e" onclick="closeMo()">Cancelar</button>'
-    +'<button class="btn-save" onclick="saveEditCreche(\''+id+'\')">Salvar</button>';
-  document.getElementById('mo').classList.add('open');
-}
-
-function saveEditCreche(id) {
-  var idx = CRECHE.findIndex(function(x){ return x.id === id; });
-  if (idx === -1) return;
-  var r = readCrecheForm();
-  if (!r.contrato || !r.empresa) { alert('Contrato e Empresa são obrigatórios.'); return; }
-  r.id = id;
-  CRECHE[idx] = r;
-  saveCrecheToStorage();
-  closeMo();
-  buildCrecheTable();
-}
-
-function confirmDeleteCreche(id) {
-  var r = CRECHE.find(function(x){ return x.id === id; });
-  if (!r) return;
-  if (!confirm('Excluir formulário de Reembolso Creche do contrato ' + r.contrato + '?')) return;
-  CRECHE = CRECHE.filter(function(x){ return x.id !== id; });
-  saveCrecheToStorage();
-  buildCrecheTable();
-}
-
 // ══════════════════════════════
 //  FÉRIAS — controle de férias da equipe (Área 51)
 //  Origem: "Planilha de Férias - SCFAT.xlsx". Nó /ferias = mapa {pushKey:
@@ -8190,7 +7997,6 @@ function padronizarEmpresasTelas() {
     typeof CONTAS     !== 'undefined' ? CONTAS     : null,
     typeof REAJUSTES  !== 'undefined' ? REAJUSTES  : null,
     typeof IMR        !== 'undefined' ? IMR        : null,
-    typeof CRECHE     !== 'undefined' ? CRECHE     : null,
     typeof RETENCAO   !== 'undefined' ? RETENCAO   : null,
     typeof DOCUMENTOS !== 'undefined' ? DOCUMENTOS : null
   ];
@@ -8220,7 +8026,6 @@ function loadAllFromFirebase(callback) {
     safeRead(fbdb.ref('imr')),
     safeRead(fbdb.ref('documentos_edits')),
     safeRead(fbdb.ref('retencao')),
-    safeRead(fbdb.ref('creche')),
     safeRead(fbdb.ref('assinaturas'))
   ]).then(function(snaps) {
     // dados
@@ -8297,15 +8102,8 @@ function loadAllFromFirebase(callback) {
       IMR.length = 0;
     }
     seedImrDefaults();
-    // reembolso creche
-    var crecheVal = snaps[9].val();
-    CRECHE.length = 0;
-    if (crecheVal) {
-      var arrCr = Array.isArray(crecheVal) ? crecheVal : Object.values(crecheVal);
-      arrCr.forEach(function(x){ if(x) CRECHE.push(x); });
-    }
     // assinaturas dos fiscais
-    setAssinaturas(snaps[10].val());
+    setAssinaturas(snaps[9].val());
     // retenção de conta vinculada
     var retVal = snaps[8].val();
     RETENCAO.length = 0;
