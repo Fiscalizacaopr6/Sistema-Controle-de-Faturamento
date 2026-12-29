@@ -3161,11 +3161,110 @@ function contratoDocCell(col, rec) {
   return esc(v);
 }
 
+// Registros de Documentos do contrato aberto no painel — fonte dos filtros,
+// para refiltrar sem remontar o painel inteiro.
+var DOC_CONTRATO_ATUAL = [];
+
+// Ordem em que as situações aparecem no filtro (do começo do fluxo ao fim).
+// O que não estiver aqui vai para o fim, em ordem alfabética.
+var DOC_SIT_ORDEM = ['AGUARDANDO IMR','AUTORIZAR NOTA','NOTA AUTORIZADA','DENTRO DO PRAZO',
+  'EM ATRASO','BLOCO 743','ENVIADO À PR3','PAGO','NÃO HOUVE SERVIÇO'];
+
+// Sentinela da opção "(em branco)". Não pode ser \u0000: o parser de HTML
+// troca NUL por U+FFFD dentro do atributo value e a comparação nunca casaria.
+var DOC_SIT_VAZIO = '__EM_BRANCO__';
+
+function docSitDe(r) { return String(docSituacao(r) || '').trim(); }
+
+// Card completo: filtros + contagem + tabela.
+function contratoDocsCardHtml(docs) {
+  DOC_CONTRATO_ATUAL = (docs || []).slice();
+  if (!DOC_CONTRATO_ATUAL.length) {
+    return '<div style="font-size:13px;color:var(--muted)">Nenhum registro de documentos para este contrato.</div>';
+  }
+
+  var anos = [], meses = [], sits = [], temVazio = false;
+  DOC_CONTRATO_ATUAL.forEach(function(r) {
+    var a = String(r.ano || '').trim();
+    var m = String(r.mes || '').trim().toUpperCase();
+    var st = docSitDe(r);
+    if (a && anos.indexOf(a) === -1) anos.push(a);
+    if (m && meses.indexOf(m) === -1) meses.push(m);
+    if (st) { if (sits.indexOf(st) === -1) sits.push(st); } else { temVazio = true; }
+  });
+  anos.sort();
+  meses.sort(function(a, b){ return MESES_ORDEM.indexOf(a) - MESES_ORDEM.indexOf(b); });
+  sits.sort(function(a, b) {
+    var ia = DOC_SIT_ORDEM.indexOf(a), ib = DOC_SIT_ORDEM.indexOf(b);
+    if (ia === -1 && ib === -1) return a < b ? -1 : a > b ? 1 : 0;
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  });
+  if (temVazio) sits.push(DOC_SIT_VAZIO);
+
+  function sel(id, rotulo, todos, opts) {
+    return '<div class="fbar-f" style="flex:0 1 180px">'
+      + '<span class="fbar-l">' + esc(rotulo) + '</span>'
+      + '<select id="' + id + '" class="fbar-s" onchange="contratoDocsAplicarFiltro()">'
+      +   '<option value="">' + esc(todos) + '</option>'
+      +   opts.map(function(o) {
+            return '<option value="' + esc(o) + '">' + esc(o === DOC_SIT_VAZIO ? '(em branco)' : o) + '</option>';
+          }).join('')
+      + '</select></div>';
+  }
+
+  return '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">'
+      +   sel('db-docs-f-ano', 'Ano', 'Todos os anos', anos)
+      +   sel('db-docs-f-mes', 'Mês', 'Todos os meses', meses)
+      +   sel('db-docs-f-sit', 'Situação', 'Todas as situações', sits)
+      +   '<button type="button" class="fbar-s" style="flex:0 0 auto;padding:7px 12px"'
+      +     ' onclick="contratoDocsLimparFiltro()">Limpar</button>'
+      + '</div>'
+      + '<div id="db-docs-contagem" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>'
+      + '<div id="db-docs-tabela">' + contratoDocsHtml(DOC_CONTRATO_ATUAL) + '</div>';
+}
+
+// Aplica os três filtros e redesenha só a tabela.
+function contratoDocsAplicarFiltro() {
+  function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+  var fa = val('db-docs-f-ano'), fm = val('db-docs-f-mes'), fs = val('db-docs-f-sit');
+
+  var lista = DOC_CONTRATO_ATUAL.filter(function(r) {
+    if (fa && String(r.ano || '').trim() !== fa) return false;
+    if (fm && String(r.mes || '').trim().toUpperCase() !== fm) return false;
+    if (fs) {
+      var st = docSitDe(r);
+      if (fs === DOC_SIT_VAZIO ? st !== '' : st !== fs) return false;
+    }
+    return true;
+  });
+
+  var box = document.getElementById('db-docs-tabela');
+  if (box) box.innerHTML = contratoDocsHtml(lista);
+
+  var cont = document.getElementById('db-docs-contagem');
+  if (cont) {
+    var pago = docsTotalPago(lista);
+    var n = lista.length, tot = DOC_CONTRATO_ATUAL.length;
+    cont.textContent = (n === tot ? n + (n === 1 ? ' registro' : ' registros')
+                                  : n + ' de ' + tot + ' registros')
+      + ' · pago ' + fmtBR(pago);
+  }
+}
+
+function contratoDocsLimparFiltro() {
+  ['db-docs-f-ano','db-docs-f-mes','db-docs-f-sit'].forEach(function(id) {
+    var e = document.getElementById(id); if (e) e.value = '';
+  });
+  contratoDocsAplicarFiltro();
+}
+
 // Tabela com os registros da tela de Documentos de um contrato, em ordem
 // cronológica (ano, depois mês por extenso).
 function contratoDocsHtml(docs) {
   if (!docs || !docs.length) {
-    return '<div style="font-size:13px;color:var(--muted)">Nenhum registro de documentos para este contrato.</div>';
+    return '<div style="font-size:13px;color:var(--muted)">Nenhum registro para os filtros selecionados.</div>';
   }
   var cols = DOC_COLS_CONTRATO.map(function(k){ return DOC_FIELD_MAP[k]; }).filter(Boolean);
   var linhas = docs.slice().sort(function(a, b) {
@@ -4046,7 +4145,7 @@ function openContratoModal(num) {
     + card('Empresa — Contatos', empresaHtml)
     + card('Fiscais (' + fiscais.length + ')', fiscaisHtml)
     + card('DOCUMENTOS — PAGO VS CONTRATADO', docsHtml)
-    + card('DOCUMENTOS — REGISTROS DO CONTRATO (' + docs.length + ')', contratoDocsHtml(docs));
+    + card('DOCUMENTOS — REGISTROS DO CONTRATO (' + docs.length + ')', contratoDocsCardHtml(docs));
 
   var area = document.getElementById('db-charts-area');
   var det = document.getElementById('db-contrato-detail');
@@ -4054,6 +4153,7 @@ function openContratoModal(num) {
   if (area) area.style.display = 'none';
   if (extra) extra.style.display = 'none';
   if (det) { det.innerHTML = html; det.style.display = ''; det.dataset.contrato = numContrato; det.setAttribute('data-contrato', numContrato); det.scrollIntoView({behavior:'smooth', block:'start'}); }
+  if (document.getElementById('db-docs-contagem')) contratoDocsAplicarFiltro();
   window.__dbContratoSel = numContrato;
 }
 
