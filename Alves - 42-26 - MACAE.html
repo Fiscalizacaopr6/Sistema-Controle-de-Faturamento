@@ -312,14 +312,9 @@ const TRANSP_JORNADA=8;     // horas da jornada diária consideradas no CHI
 const TRANSP_VISITAS=4;     // manutenções mensais por edificação (2 padrão + 2 emergenciais)
 const TRANSP_HORAS_MES=198; // horas totais no mês (22 × 9)
 const TRANSP_LINHAS=6;      // rotas (ida e volta) disponíveis no mês
-const TRANSP_ROTAS=[        // rotas contratadas — base operacional no Polo Universitário
-  {o:'Polo Uni.', d:'Polo Ajuda',      tmin:'7', min:'26', part:'08:00',
-   o2:'Polo Ajuda',      d2:'Polo Uni.', tmin2:'8', min2:'26', part2:'17:00'},
-  {o:'Polo Uni.', d:'Polo Nupem',      tmin:'',  min:'35', part:'08:00',
-   o2:'Polo Nupem',      d2:'Polo Uni.', tmin2:'',  min2:'30', part2:'17:00'},
-  {o:'Polo Uni.', d:'Polo Cavaleiros', tmin:'',  min:'6',  part:'08:00',
-   o2:'Polo Cavaleiros', d2:'Polo Uni.', tmin2:'',  min2:'9',  part2:'17:00'}
-];
+/* O contrato ainda não começou: a tabela de transporte abre vazia em todos os
+   períodos e é o fiscal quem lança origem, destino e minutos de cada rota.      */
+const TRANSP_ROTAS=[];
 const TRANSP_CAMPOS=['o','d','tmin','min','part','o2','d2','tmin2','min2','part2'];
 
 /* ═══════════ RELATÓRIOS DE MANUTENÇÃO PREDIAL PREVENTIVA E CORRETIVA ═══════════
@@ -773,11 +768,13 @@ function calcTransp(){
   const chi=L.reduce((a,x)=>a+x.chi,0);
   const total=chp+chi;                 // é esta célula que alimenta o IMR
   const comBdi=total*(1+TRANSP_BDI);
-  // horas improdutivas do mês, como na planilha de custos
+  /* Horas improdutivas do mês, como na planilha de custos. Com a tabela em branco
+     nada é calculado: as 198 h seriam cobradas como improdutivas sem nenhuma viagem. */
   const somaGH=L.reduce((a,x)=>a+(x.usada?x.totMin+x.frac:0),0);
-  const improd=round2(((TRANSP_HORAS_MES*60)-(somaGH*TRANSP_VISITAS))/60);
-  const mensalSemBdi=round2(chp*TRANSP_VISITAS+improd*TRANSP_CHI);
-  const mensalComBdi=round2(mensalSemBdi*(1+TRANSP_BDI));
+  const vazia=!L.some(x=>x.usada);
+  const improd=vazia?'':round2(((TRANSP_HORAS_MES*60)-(somaGH*TRANSP_VISITAS))/60);
+  const mensalSemBdi=vazia?'':round2(chp*TRANSP_VISITAS+improd*TRANSP_CHI);
+  const mensalComBdi=vazia?'':round2(mensalSemBdi*(1+TRANSP_BDI));
   return {L,chp,chi,total,comBdi,improd,mensalSemBdi,mensalComBdi};
 }
 function calcPre(){
@@ -1250,7 +1247,7 @@ function toggleLock(){
 }
 
 /* ═══════════════════ PERSISTÊNCIA ═══════════════════ */
-function collectData(){ return {v:2, periodoAtual:state.periodoAtual, months:state.months}; }
+function collectData(){ return {v:3, periodoAtual:state.periodoAtual, months:state.months}; }
 function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData())); }catch(e){} }
 function applyData(p){
   if(!p) return;
@@ -1279,7 +1276,9 @@ function applyData(p){
          valor unitário. A partir da v2 só o período que muda o valor guarda um valor
          próprio — cópias v1 são descartadas e regravadas no primeiro salvamento.    */
       if(Number(p.v)>=2 && a.crecheUnit!==undefined && a.crecheUnit!==null) b.crecheUnit=a.crecheUnit;
-      if(Array.isArray(a.transp)) a.transp.forEach((r,k)=>{ if(b.transp[k]&&r) TRANSP_CAMPOS.forEach(f=>{ if(r[f]!==undefined) b.transp[k][f]=r[f]||''; }); });
+      /* v2 gravava as rotas contratadas como padrão em todos os períodos. A partir da
+         v3 a tabela de transporte abre vazia — cópias v2 são descartadas.          */
+      if(Number(p.v)>=3 && Array.isArray(a.transp)) a.transp.forEach((r,k)=>{ if(b.transp[k]&&r) TRANSP_CAMPOS.forEach(f=>{ if(r[f]!==undefined) b.transp[k][f]=r[f]||''; }); });
     }
   }
 }
